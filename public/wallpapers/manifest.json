@@ -301,6 +301,126 @@
           "bytes": 7284
         }
       }
+    },
+    {
+      "id": "neon-city",
+      "name": "Neon City",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "57% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "neon-city/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 281676
+        },
+        "mobile": {
+          "path": "neon-city/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 91040
+        },
+        "thumbnail": {
+          "path": "neon-city/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 11836
+        }
+      }
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "72% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "sakura/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 220180
+        },
+        "mobile": {
+          "path": "sakura/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 51428
+        },
+        "thumbnail": {
+          "path": "sakura/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 11840
+        }
+      }
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "20% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "obsidian/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 96506
+        },
+        "mobile": {
+          "path": "obsidian/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 53772
+        },
+        "thumbnail": {
+          "path": "obsidian/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 4320
+        }
+      }
+    },
+    {
+      "id": "aquamarine",
+      "name": "Aquamarine",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "65% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "aquamarine/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 318334
+        },
+        "mobile": {
+          "path": "aquamarine/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 74148
+        },
+        "thumbnail": {
+          "path": "aquamarine/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 11440
+        }
+      }
     }
   ]
 }

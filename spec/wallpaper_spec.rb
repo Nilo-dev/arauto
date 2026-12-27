@@ -11,7 +11,7 @@ RSpec.describe "Planos de fundo" do
   def app = Arauto::App
 
   ROOT = File.expand_path("..", __dir__)
-  PHOTOS = %w[ember-dunes forest alpine-lake coastline glacier ice-lake aurora silver-flow meadow tropical].freeze
+  PHOTOS = %w[ember-dunes forest alpine-lake coastline glacier ice-lake aurora silver-flow meadow tropical neon-city sakura obsidian aquamarine].freeze
 
   let(:store) { Arauto::Store.new(":memory:") }
 
@@ -48,7 +48,7 @@ RSpec.describe "Planos de fundo" do
                                 "--dim:0.25", "--blur:20px", "--opacity:0.7")
   end
 
-  it "oferece doze fundos com nome e miniatura preguiçosa" do
+  it "oferece dezesseis fundos com nome e miniatura preguiçosa" do
     (PHOTOS + %w[resonance solid]).each do |id|
       expect(page).to match(/<input type="radio" name="wallpaper" value="#{id}"/)
     end
