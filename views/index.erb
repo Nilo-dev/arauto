@@ -96,6 +96,15 @@
         </article>
       <% end %>
     </section>
+    <% if password? && store.connected?(password_mark) %>
+      <section>
+        <h2>Claude conectado</h2>
+        <form method="post" action="oauth/disconnect" data-confirm="Desconectar o Claude?">
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <button>Desconectar o Claude</button>
+        </form>
+      </section>
+    <% end %>
   </main>
 </body>
 </html>

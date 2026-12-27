@@ -15,7 +15,6 @@ A leitura usa as vozes do próprio navegador ou do sistema. A qualidade varia en
 
 ## Próximos passos
 
-- Conector MCP, para o Claude enviar textos direto ao histórico
 - Cota do Claude na página, coletada pelo Claude Code
 
 ## Instalação
@@ -60,6 +59,20 @@ Se a lista estiver vazia ou sem português, instale uma voz e reabra o navegador
 - **macOS:** Ajustes do Sistema → Acessibilidade → Conteúdo Falado.
 
 Se mesmo assim não houver vozes, teste outro navegador.
+
+## Conectar o Claude
+
+Com o conector, você pede "envie esse texto pro Arauto" e ele aparece no histórico.
+
+É preciso que o Arauto tenha senha e um endereço público com HTTPS, porque o Claude se conecta a partir dos servidores da Anthropic, não do seu aparelho.
+
+1. No Claude, abra as configurações de conectores e adicione um conector personalizado.
+2. Informe o endereço com `/mcp` no final, por exemplo `https://arauto.exemplo.com/mcp`.
+3. Conecte, digite a senha do Arauto e clique em **Autorizar**.
+
+Para revogar, use **Desconectar o Claude** na página do Arauto ou troque a senha.
+
+Se a conexão falhar, confira se um firewall ou proteção contra robôs não está bloqueando a faixa de [endereços da Anthropic](https://platform.claude.com/docs/en/api/ip-addresses).
 
 ## Atualização
 

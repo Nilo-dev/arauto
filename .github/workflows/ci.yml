@@ -23,6 +23,7 @@ jobs:
         run: |
           docker compose up -d --build
           curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:9292/login | grep -q 'type="password"'
+          curl --fail --silent http://127.0.0.1:9292/.well-known/oauth-authorization-server | grep -q registration_endpoint
       - if: failure()
         run: docker compose logs
         env:

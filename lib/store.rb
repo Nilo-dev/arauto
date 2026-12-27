@@ -72,6 +72,39 @@ module Arauto
       query("DELETE FROM narrations WHERE id = ?", [id.to_i])
     end
 
+    def add_grant(kind, digest, owner, ttl, client_id, redirect_uri, challenge)
+      query("DELETE FROM grants WHERE expires_at <= ?", [Time.now.to_i])
+      query("INSERT INTO grants VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [digest, kind, owner, Time.now.to_i + ttl, client_id, redirect_uri, challenge])
+    end
+
+    def grant(kind, digest, owner)
+      query("SELECT * FROM grants WHERE kind = ? AND digest = ? AND owner = ? AND expires_at > ?",
+            [kind, digest, owner, Time.now.to_i]).first
+    end
+
+    # Lê e apaga de uma vez: código e token de atualização valem uma única vez.
+    def take_grant(kind, digest, owner)
+      @lock.synchronize do
+        row = @db.execute("SELECT * FROM grants WHERE kind = ? AND digest = ? AND owner = ? AND expires_at > ?",
+                          [kind, digest, owner, Time.now.to_i]).first
+        @db.execute("DELETE FROM grants WHERE digest = ?", [digest]) if row
+        row
+      end
+    end
+
+    def grants
+      query("SELECT * FROM grants")
+    end
+
+    def connected?(owner)
+      !query("SELECT 1 FROM grants WHERE kind = 'refresh' AND owner = ? AND expires_at > ?", [owner, Time.now.to_i]).empty?
+    end
+
+    def delete_grants
+      query("DELETE FROM grants")
+    end
+
     private
 
     # Só aceita http e https: um link "javascript:" executaria código na página.
@@ -104,6 +137,15 @@ module Arauto
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT NOT NULL,
           url TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS grants (
+          digest TEXT PRIMARY KEY,
+          kind TEXT NOT NULL,
+          owner TEXT NOT NULL,
+          expires_at INTEGER NOT NULL,
+          client_id TEXT NOT NULL,
+          redirect_uri TEXT,
+          challenge TEXT
         );
         CREATE TABLE IF NOT EXISTS icons (
           link_id INTEGER PRIMARY KEY,
