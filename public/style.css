@@ -304,7 +304,7 @@ body[data-wallpaper="resonance"] {
     radial-gradient(ellipse at 10% 100%, var(--glow-b) 0, transparent 45%),
     var(--bg) fixed;
 }
-.wallpaper { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; }
+.wallpaper { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; }
 body:not([data-photo]) .wallpaper { display: none; }
 .wallpaper-next { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
 .wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--scrim) 0, var(--scrim) 220px, transparent 62%), rgba(0, 0, 0, var(--dim, .25)); }
