@@ -97,10 +97,6 @@ body {
   margin: 0;
   min-height: 100dvh;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at 90% 0%, var(--glow-a) 0, transparent 40%),
-    radial-gradient(ellipse at 10% 100%, var(--glow-b) 0, transparent 45%),
-    var(--bg) fixed;
   font: 1rem/1.5 Inter, system-ui, sans-serif;
 }
 h1 { font-size: clamp(1.875rem, 4vw, 2.625rem); line-height: 1.15; letter-spacing: -.045em; margin: 0 0 .5rem; }
@@ -166,9 +162,6 @@ header { display: flex; justify-content: space-between; align-items: center; gap
   padding: var(--space-card);
   backdrop-filter: blur(24px);
   box-shadow: 0 12px 40px rgba(0, 0, 0, .12);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--card); }
 }
 form.glass, div.glass, #history-list { margin-bottom: 1rem; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -293,7 +286,6 @@ body:has(#player:not([hidden])) #status { width: 1px; height: 1px; overflow: hid
 .js .page { scroll-margin-top: 100vh; }
 /* Contorno claro para ícones escuros não sumirem no fundo. */
 .tile img { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .85)); }
-.narrate { background: radial-gradient(ellipse at 100% 0%, rgba(150, 130, 255, .2), transparent 75%), var(--surface); }
 form h3 { margin: 1rem 0 .75rem; }
 
 /* Planos de fundo e vidro (spec 010). As variáveis --dim, --blur e --opacity vêm do body. */

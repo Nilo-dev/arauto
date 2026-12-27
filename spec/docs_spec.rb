@@ -5,7 +5,7 @@ RSpec.describe "Documentação" do
   pages = %w[
     README.md CONTRIBUTING.md docs/README.md
     docs/getting-started/installation.md docs/getting-started/first-steps.md
-    docs/guides/appearance.md docs/guides/browser-homepage.md docs/guides/voices.md
+    docs/guides/accessibility.md docs/guides/appearance.md docs/guides/browser-homepage.md docs/guides/voices.md
     docs/integrations/claude/connector.md docs/integrations/claude/claude-code.md
     docs/integrations/claude/usage-limits.md
     docs/administration/remote-access.md docs/administration/updates.md

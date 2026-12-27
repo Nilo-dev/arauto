@@ -346,7 +346,7 @@
       layer.append(next);
       document.body.toggleAttribute("data-photo", true);
       const mine = turn;
-      await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" }).finished.catch(() => {});
+      await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion-wallpaper")) || 450, easing: "ease" }).finished.catch(() => {});
       if (mine !== turn) return;
     }
     paint(input);
