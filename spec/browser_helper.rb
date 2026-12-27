@@ -9,6 +9,13 @@ Capybara.register_driver(:arauto) do |app|
 end
 Capybara.server = :puma, { Silent: true }
 
+# Os ícones dos atalhos vêm da internet; nos testes, ficam as iniciais.
+NoFavicons = lambda do |env|
+  return [404, { "content-type" => "text/plain" }, ["sem ícone"]] if env["PATH_INFO"].match?(%r{\A/links/\d+/icon\z})
+
+  Arauto::App.call(env)
+end
+
 module BrowserHelpers
   def emulate(*features)
     page.driver.browser.page.command("Emulation.setEmulatedMedia",
@@ -29,7 +36,7 @@ RSpec.shared_context "navegador" do
   before do
     Arauto::App.set :store, store
     Arauto::App.set :password, nil
-    Capybara.app = Arauto::App
+    Capybara.app = NoFavicons
   end
 
   after { emulate }
