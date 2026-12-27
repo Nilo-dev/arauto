@@ -50,7 +50,7 @@ RSpec.describe "Polimento da interface" do
   end
 
   it "define os tokens" do
-    %w[--control-h --icon-s --icon-m --fast --slow --radius-m --space-section].each do |token|
+    %w[--control-h --icon-s --icon-m --motion-fast --motion-normal --radius-m --space-section].each do |token|
       expect(css).to include("#{token}:")
     end
   end

@@ -1,8 +1,5 @@
 # Critérios de docs/specs/017-transicao-de-wallpaper.md, em um navegador de verdade.
-require "uri"
-require "capybara/rspec"
-require "capybara/cuprite"
-require_relative "../app"
+require_relative "browser_helper"
 
 # Fica na frente da aplicação para contar, atrasar ou derrubar o download dos fundos.
 class WallpaperGate
@@ -33,11 +30,6 @@ class WallpaperGate
     @app.call(env)
   end
 end
-
-Capybara.register_driver(:arauto) do |app|
-  Capybara::Cuprite::Driver.new(app, window_size: [1280, 800], browser_options: { "no-sandbox" => nil }, process_timeout: 30)
-end
-Capybara.server = :puma, { Silent: true }
 
 RSpec.describe "Transição de wallpaper", type: :feature, driver: :arauto do
   let(:store) { Arauto::Store.new(":memory:") }

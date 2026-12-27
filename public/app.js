@@ -4,6 +4,8 @@
   const links = [...document.querySelectorAll("a[data-nav]")];
   let focusNext = null;
 
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
   const show = (moveFocus) => {
     const id = location.hash.slice(1);
     const current = pages.find((page) => page.id === id) || pages[0];
@@ -19,7 +21,18 @@
     target.focus({ preventScroll: target.tagName === "H1" });
   };
 
-  window.addEventListener("hashchange", () => show(true));
+  // As áreas são um só documento: a narração segue durante a transição.
+  let switching = 0;
+  const navigate = () => {
+    if (!document.startViewTransition || still.matches) return show(true);
+    const mine = ++switching;
+    document.documentElement.classList.add("switching");
+    document.startViewTransition(() => show(true)).finished.finally(() => {
+      if (mine === switching) document.documentElement.classList.remove("switching");
+    });
+  };
+
+  window.addEventListener("hashchange", navigate);
   // O navegador rola até a âncora depois de carregar; volta ao topo.
   window.addEventListener("load", () => window.scrollTo(0, 0));
   show(false);
@@ -151,7 +164,6 @@
   // O fundo só muda depois de a imagem estar pronta; até lá vale o anterior.
   const layer = document.querySelector(".wallpaper");
   const portrait = matchMedia("(max-width: 720px) and (orientation: portrait)");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const loading = new Map();
   let shown = document.body.dataset.wallpaper;
   let turn = 0;

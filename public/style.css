@@ -13,8 +13,14 @@
   --control-h: 44px;
   --icon-s: 17px;
   --icon-m: 20px;
-  --fast: 150ms;
-  --slow: 220ms;
+  --motion-instant: 80ms;
+  --motion-fast: 150ms;
+  --motion-normal: 220ms;
+  --motion-slow: 300ms;
+  --motion-wallpaper: 450ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --thumb: rgba(255, 255, 255, .28);
   --thumb-hover: rgba(255, 255, 255, .48);
   color-scheme: dark;
@@ -266,9 +272,6 @@ progress::-moz-progress-bar { background: var(--orange); border-radius: 9px; }
   .player { left: 10px; right: 10px; bottom: calc(82px + env(safe-area-inset-bottom)); }
   #status { right: 10px; bottom: calc(168px + env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
-}
 /* A âncora de cada área não deve esconder o topo da página. */
 .js .page { scroll-margin-top: 100vh; }
 /* Contorno claro para ícones escuros não sumirem no fundo. */
@@ -378,14 +381,38 @@ body[data-glass="off"] :is(.glass, aside, .player, #status, .tile, .search, #his
   body, body[data-glass] { --alpha: .96; }
 }
 
-/* Retorno de interação: só cor e luminosidade, sem mover nada. */
+/* Retorno de interação: cor e luminosidade sempre; movimento só para quem não pediu menos. */
 a, button, .button, summary, input, textarea, select, .tile, .choice, .search {
-  transition: background-color var(--fast), border-color var(--fast), color var(--fast), filter var(--fast), outline-color var(--fast);
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), filter var(--motion-fast) var(--ease-standard), outline-color var(--motion-fast) var(--ease-standard);
 }
-.glass, aside, .player { transition: background-color var(--slow), border-color var(--slow); }
+.glass, aside, .player { transition: background-color var(--motion-normal) var(--ease-standard), border-color var(--motion-normal) var(--ease-standard); }
 button:active:not(:disabled), .button:active { filter: brightness(.9); }
+
+/* Movimento (spec 018): só em quem é clicável, e só com transform e opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  button, .button, .tile { transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), filter var(--motion-fast) var(--ease-standard), outline-color var(--motion-fast) var(--ease-standard), transform var(--motion-instant) var(--ease-standard); }
+  button:active:not(:disabled), .button:active, .choice:active, .app:active .tile { transform: scale(.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .app:hover:not(:active) .tile { transform: translateY(-2px); }
+  }
+  /* A altura do accordion é a exceção; onde não houver suporte, abre direto. */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height var(--motion-normal) var(--ease-standard), content-visibility var(--motion-normal) allow-discrete; }
+  details[open]::details-content { height: auto; }
+  progress::-webkit-progress-value { transition: width var(--motion-slow) var(--ease-standard); }
+}
+
+/* Troca de área: só o conteúdo anima; o nome existe apenas durante a troca,
+   porque fora dela isolaria o desfoque do vidro. */
+html.switching { view-transition-name: none; }
+html.switching main { view-transition-name: content; }
+::view-transition { pointer-events: none; }
+::view-transition-old(content) { animation: leave var(--motion-fast) var(--ease-exit) both; }
+::view-transition-new(content) { animation: enter var(--motion-normal) var(--ease-enter) both; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
 /* Rolagem discreta no computador; no celular e em alto contraste fica a do sistema. */
