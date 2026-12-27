@@ -1,6 +1,6 @@
 # 015 — Polimento visual e de usabilidade
 
-Status: **aguardando aprovação**. Nada implementado. Depois da 014.
+Status: aprovada em 27/12/2026.
 
 ## Já existe e é mantido
 
@@ -24,14 +24,9 @@ Status: **aguardando aprovação**. Nada implementado. Depois da 014.
 
 Sem mudança em rotas, dados ou integrações.
 
-## Limite medido
+## Recentes
 
-Hoje, com a cota ativa, **Recentes** começa a 901px do topo. A área útil de uma tela 1366×768 é de cerca de 650px: só ajustar espaços não basta. Critério proposto:
-
-- área útil de 950px (1920×1080): parte de Recentes visível sem rolar;
-- área útil de 650px (1366×768): Atalhos começa visível; Recentes fica abaixo.
-
-Mostrar Recentes em 650px exigiria mudar a organização da página, fora deste pedido.
+Por decisão do mantenedor, não há exigência de **Recentes** aparecer sem rolagem: em tela pequena não há esse espaço.
 
 ## Critérios de aceite
 
@@ -40,7 +35,7 @@ Mostrar Recentes em 650px exigiria mudar a organização da página, fora deste 
 3. Os quatro estados se distinguem sem cor.
 4. Rolagem de 8px, visível e utilizável no computador; nativa no celular.
 5. Controles com 44px; sem rolagem lateral em 320, 375, 390 e 430px.
-6. Espaço vertical conforme o limite acima; composição sem esticar em 2560×1440.
+6. Espaços conforme o pedido, mais densos em janela baixa; composição sem esticar em 2560×1440.
 7. Contraste AA mantido (14 imagens, sólido, Resonance, dois temas, vidro ligado e desligado; padrões).
 8. Tudo alcançável por teclado, com foco visível.
 
