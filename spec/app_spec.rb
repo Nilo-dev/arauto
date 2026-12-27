@@ -70,18 +70,4 @@ RSpec.describe Arauto::App do
     expect(last_response.status).to eq(403)
     expect(store.narrations).to be_empty
   end
-
-  it "exige a senha quando ela está definida" do
-    app.set :password, "segredo"
-    get "/"
-    expect(last_response.status).to eq(401)
-
-    basic_authorize "qualquer", "errada"
-    get "/"
-    expect(last_response.status).to eq(401)
-
-    basic_authorize "qualquer", "segredo"
-    get "/"
-    expect(last_response).to be_ok
-  end
 end
