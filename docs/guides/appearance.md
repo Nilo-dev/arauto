@@ -10,6 +10,10 @@
 
 A mudança aparece na hora e vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome.
 
+## Contraste
+
+Sobre as paisagens, um degradê no topo (escuro no tema escuro, claro no tema claro) mantém a saudação legível. Reduzir o **Escurecimento** ou a **Opacidade do vidro** pode deixar textos abaixo do contraste recomendado.
+
 ## Aparelho lento
 
 Desmarque **Efeitos de vidro**.
