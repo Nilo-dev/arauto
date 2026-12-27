@@ -1,22 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="<%= h(theme) %>">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%= erb :_head, locals: { base: "" } %>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <title>Entrar no Arauto</title>
-  <link rel="stylesheet" href="style.css">
 </head>
 <body class="login">
   <main>
-    <h1>Arauto</h1>
+    <h1 class="brand"><img src="logo.svg" alt="" width="40" height="40">Arauto</h1>
     <% if @error %>
       <p class="error" role="alert"><%= h(@error) %></p>
     <% end %>
-    <section>
+    <section class="glass">
       <form method="post" action="login">
         <input type="hidden" name="csrf" value="<%= csrf_token %>">
         <label>Senha <input type="password" name="password" required autofocus autocomplete="current-password"></label>
-        <button>Entrar</button>
+        <button class="primary">Entrar</button>
       </form>
     </section>
   </main>

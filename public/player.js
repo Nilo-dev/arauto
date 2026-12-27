@@ -7,7 +7,10 @@
   const stop = byId("stop");
   const status = byId("status");
   const noVoices = byId("no-voices");
+  const player = byId("player");
+  const playing = byId("playing");
   let run = 0;
+  let paused = false;
 
   // localStorage pode estar indisponível; a preferência é só uma comodidade.
   const remember = (key, value) => {
@@ -17,26 +20,8 @@
     try { return localStorage.getItem(key); } catch (_) { return null; }
   };
 
-  document.querySelectorAll("form[data-confirm]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      if (!confirm(form.dataset.confirm)) event.preventDefault();
-    });
-  });
-
-  document.querySelectorAll("time").forEach((el) => {
-    el.textContent = new Date(el.dateTime).toLocaleString();
-  });
-
-  // Sem ícone, o atalho fica só com o nome.
-  document.querySelectorAll("img.icon").forEach((img) => {
-    const remove = () => img.remove();
-    if (img.complete && !img.naturalWidth) remove();
-    else img.addEventListener("error", remove);
-  });
-
   if (!synth) {
     status.textContent = "Este navegador não tem leitura em voz alta.";
-    document.querySelectorAll(".play").forEach((button) => { button.disabled = true; });
     return;
   }
 
@@ -74,7 +59,8 @@
   };
 
   const idle = (message = "") => {
-    pause.disabled = stop.disabled = true;
+    player.hidden = true;
+    paused = false;
     pause.textContent = "Pausar";
     status.textContent = message;
   };
@@ -89,40 +75,47 @@
     halt();
     const current = run;
     const chunks = split(text);
-    const selected = synth.getVoices().find((v) => v.voiceURI === voice.value);
     const next = (index) => {
       if (current !== run) return;
       if (index >= chunks.length) return idle("Fim da leitura.");
+      // Lidos a cada pedaço: dá para trocar voz e velocidade durante a leitura.
+      const selected = synth.getVoices().find((v) => v.voiceURI === voice.value);
       const utterance = new SpeechSynthesisUtterance(chunks[index]);
       if (selected) utterance.voice = selected;
       utterance.lang = selected ? selected.lang : "pt-BR";
       utterance.rate = Number(rate.value);
       utterance.onend = () => next(index + 1);
       utterance.onerror = () => {
-        if (current === run) idle("Não consegui ler este texto.");
+        if (current !== run) return;
+        idle("Não consegui ler este texto. Confira a voz em Ajustes.");
+        noVoices.hidden = synth.getVoices().length > 0;
       };
-      status.textContent = `Lendo "${title}" (${index + 1} de ${chunks.length})`;
       synth.speak(utterance);
     };
-    pause.disabled = stop.disabled = false;
+    playing.textContent = title;
+    player.hidden = false;
+    status.textContent = `Lendo "${title}"`;
     next(0);
   };
 
-  document.querySelectorAll("article").forEach((article) => {
-    article.querySelector(".play").addEventListener("click", () => {
-      speak(article.querySelector("h3").textContent, article.querySelector(".text").textContent);
-    });
+  window.arauto = { speak };
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-play]");
+    if (!button) return;
+    const entry = document.querySelector(`#history-list article[data-id="${button.dataset.play}"]`);
+    speak(entry.querySelector("h3").textContent, entry.querySelector(".text").textContent);
   });
 
   pause.addEventListener("click", () => {
-    const paused = pause.textContent === "Continuar";
-    if (paused) synth.resume(); else synth.pause();
-    pause.textContent = paused ? "Pausar" : "Continuar";
+    paused = !paused;
+    if (paused) synth.pause(); else synth.resume();
+    pause.textContent = paused ? "Continuar" : "Pausar";
   });
   stop.addEventListener("click", halt);
   voice.addEventListener("change", () => remember("voice", voice.value));
   rate.addEventListener("change", () => remember("rate", rate.value));
-  if (recall("rate")) rate.value = recall("rate");
+  if ([...rate.options].some((option) => option.value === recall("rate"))) rate.value = recall("rate");
 
   loadVoices();
   // As vozes podem demorar a carregar; só avisa se continuar sem nenhuma.

@@ -89,7 +89,7 @@ Defina o endereço do seu Arauto como página inicial do navegador:
 - **Chrome e Brave:** Configurações → Na inicialização (ou "Primeiros passos") → Abrir uma página específica.
 - **Firefox:** Configurações → Início → URLs personalizadas.
 
-Ao abrir, o cursor já está no campo do topo. Um endereço abre o site; outro texto vira busca, e começar com `?` força a busca. Troque o buscador em **Buscador**, logo abaixo do campo.
+Ao abrir, o cursor já está no campo do topo. Um endereço abre o site; outro texto vira busca, e começar com `?` força a busca. Troque o buscador em **Ajustes → Buscador**.
 
 Na nova aba, os navegadores deixam o cursor na própria barra de endereço. No celular, em geral é preciso tocar no campo para abrir o teclado.
 

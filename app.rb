@@ -12,6 +12,10 @@ require_relative "lib/usage"
 
 module Arauto
   class App < Sinatra::Base
+    THEMES = %w[dark light system].freeze
+    MAX_NAME = 40
+    STALE_AFTER = 30 * 60
+
     set :root, __dir__
     # As chamadas do Claude vêm de fora e não usam cookie.
     set :protection, allow_if: ->(env) { Connector::MACHINE.match?(env["PATH_INFO"]) }
@@ -49,6 +53,20 @@ module Arauto
         return store.setting("search_url") if search_engine == "custom"
 
         Search::ENGINES.fetch(search_engine, Search::ENGINES[Search::DEFAULT]).last
+      end
+
+      def theme
+        store.setting("theme") || THEMES.first
+      end
+
+      def display_name
+        store.setting("name").to_s
+      end
+
+      # Iniciais que ficam no lugar do favicon quando o site não tem um.
+      def initials(title)
+        words = title.to_s.scan(/[[:alnum:]]+/)
+        (words.size > 1 ? words.first(2).map { |word| word[0] }.join : words.first.to_s[0, 2]).upcase
       end
 
       def password?
@@ -141,11 +159,23 @@ module Arauto
       else
         session[:error] = "Informe um endereço http ou https com %s no lugar do termo."
       end
-      redirect to("/")
+      redirect to("/#ajustes")
+    end
+
+    post "/preferences" do
+      store.save_setting("name", params[:name].to_s.strip[0, MAX_NAME])
+      store.save_setting("theme", params[:theme]) if THEMES.include?(params[:theme])
+      redirect to("/#ajustes")
     end
 
     post "/links" do
-      with_validation { store.add_link(params[:title], params[:url]) }
+      with_validation("/#ajustes") { store.add_link(params[:title], params[:url]) }
+    end
+
+    post "/links/:id" do
+      halt 404 unless store.link(params[:id])
+
+      with_validation("/#ajustes") { store.update_link(params[:id], params[:title], params[:url]) }
     end
 
     # A busca acontece quando o navegador pede a imagem, sem atrasar a página.
@@ -167,26 +197,26 @@ module Arauto
 
     post "/links/:id/delete" do
       store.delete_link(params[:id])
-      redirect to("/")
+      redirect to("/#ajustes")
     end
 
     post "/narrations" do
-      with_validation { store.add_narration(params[:title], params[:text]) }
+      with_validation("/#historico") { store.add_narration(params[:title], params[:text]) }
     end
 
     post "/narrations/:id/delete" do
       store.delete_narration(params[:id])
-      redirect to("/")
+      redirect to("/#historico")
     end
 
     private
 
-    def with_validation
+    def with_validation(back)
       yield
-      redirect to("/")
+      redirect to(back)
     rescue Invalid => e
       session[:error] = e.message
-      redirect to("/")
+      redirect to(back)
     end
 
     def login_error(code, message)
