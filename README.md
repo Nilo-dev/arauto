@@ -27,9 +27,15 @@ cp .env.example .env   # edite a senha
 docker compose up -d --build
 ```
 
-Abra `http://localhost:9292`. No pedido de login, o usuário pode ser qualquer um.
+No pedido de login, o usuário pode ser qualquer um.
 
-A porta só atende a própria máquina. Para acessar de fora, coloque um proxy ou túnel com HTTPS na frente: a senha usa autenticação básica e não deve trafegar sem criptografia.
+### Onde acessar
+
+- **Na própria máquina:** `http://localhost:9292`
+- **De outro aparelho da sua rede** (servidor em casa, por exemplo): coloque `ARAUTO_BIND=0.0.0.0` no `.env`, rode `docker compose up -d` e abra `http://IP-DO-SERVIDOR:9292`. Sem essa mudança a conexão é recusada.
+- **Pela internet:** coloque um proxy ou túnel com HTTPS na frente.
+
+A senha usa autenticação básica: em HTTP ela trafega sem criptografia. Use HTTP só em uma rede em que você confia e nunca exponha a porta direto na internet.
 
 ## Desenvolvimento
 
