@@ -98,7 +98,7 @@
     next(0);
   };
 
-  window.arauto = { speak };
+  window.arauto = Object.assign(window.arauto || {}, { speak });
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-play]");

@@ -2,7 +2,7 @@
 
 ## Cota do Claude
 
-Opcional. Mostra o uso da sessão de 5 horas e da semana, com o botão **Atualizar**. O limite é o mesmo para o chat e o Claude Code.
+Opcional. Mostra o uso da sessão de 5 horas e da semana, com o botão **Atualizar**, que pede uma leitura sem recarregar a página (a narração em curso continua). O limite é o mesmo para o chat e o Claude Code.
 
 O servidor pergunta ao Claude Code (`claude -p /usage`), que responde sem chamar o modelo, ou seja, sem gastar cota. O login é feito no próprio Claude Code: o Arauto não vê o seu token.
 

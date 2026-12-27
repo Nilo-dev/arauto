@@ -37,13 +37,50 @@
   window.addEventListener("load", () => window.scrollTo(0, 0));
   show(false);
 
-  const hour = new Date().getHours();
   const greeting = byId("greeting");
-  const hello = hour < 5 ? "Boa noite" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
-  greeting.textContent = greeting.dataset.name ? `${hello}, ${greeting.dataset.name}.` : `${hello}.`;
+  const greet = () => {
+    const hour = new Date().getHours();
+    const hello = hour < 5 ? "Boa noite" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+    greeting.textContent = greeting.dataset.name ? `${hello}, ${greeting.dataset.name}.` : `${hello}.`;
+  };
+  greet();
+
+  // Avisos curtos. Erro fica até ser fechado; os outros saem sozinhos.
+  const ICONS = { success: "circle-check", info: "info", warning: "triangle-alert", error: "circle-alert" };
+  const icon = (name, extra = "") => `<svg class="icon${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const toast = (type, message, action) => {
+    const box = byId("toasts");
+    const item = document.createElement("div");
+    item.className = "toast";
+    item.dataset.type = type;
+    item.setAttribute("role", type === "error" ? "alert" : "status");
+    item.innerHTML = icon(ICONS[type]);
+    const text = document.createElement("span");
+    text.textContent = message;
+    item.append(text);
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = action.label;
+      button.addEventListener("click", () => { item.remove(); action.run(); });
+      item.append(button);
+    }
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "close";
+    close.setAttribute("aria-label", "Fechar aviso");
+    close.innerHTML = icon("x");
+    close.addEventListener("click", () => item.remove());
+    item.append(close);
+    box.append(item);
+    // No máximo três; os erros são os últimos a sair.
+    while (box.children.length > 3) (box.querySelector(".toast:not([data-type=error])") || box.firstElementChild).remove();
+    if (type !== "error" && !action) setTimeout(() => item.remove(), 5000);
+  };
+  window.arauto = Object.assign(window.arauto || {}, { toast });
 
   // Guarda o HTML como veio do servidor, para só trocar o que mudou.
-  const live = ["quota", "recent-list", "history-list"];
+  const live = ["quota", "shortcuts", "recent-list", "history-list", "integrations", "links-card"];
   const served = Object.fromEntries(live.map((id) => [id, byId(id).innerHTML]));
 
   const enhance = () => {
@@ -70,14 +107,31 @@
     byId("no-match").hidden = !byId("history-list").hidden;
   };
 
+  const meters = () => [...byId("quota").querySelectorAll("progress")];
+
   const apply = (page) => {
+    const before = Object.fromEntries(meters().map((bar) => [bar.getAttribute("aria-label"), bar.value]));
     live.forEach((id) => {
       const fresh = page.getElementById(id).innerHTML;
       if (fresh === served[id]) return;
-      const open = [...byId(id).querySelectorAll("details[open]")].map((el) => el.closest("article").dataset.id);
+      const open = [...byId(id).querySelectorAll("details[open]")].map((el) => el.closest("[data-id]")?.dataset.id);
       byId(id).innerHTML = served[id] = fresh;
-      open.forEach((entry) => byId(id).querySelector(`[data-id="${entry}"] details`)?.setAttribute("open", ""));
+      open.filter(Boolean).forEach((key) => {
+        const host = byId(id).querySelector(`[data-id="${key}"]`);
+        (host?.matches("details") ? host : host?.querySelector("details"))?.setAttribute("open", "");
+      });
     });
+    // As barras saem do valor antigo e vão até o novo.
+    meters().forEach((bar) => {
+      const old = before[bar.getAttribute("aria-label")];
+      const value = bar.value;
+      if (old === undefined || old === value) return;
+      bar.value = old;
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.value = value; }));
+    });
+    document.documentElement.dataset.theme = page.documentElement.dataset.theme;
+    greeting.dataset.name = page.getElementById("greeting").dataset.name;
+    greet();
     enhance();
     filter();
   };
@@ -90,27 +144,69 @@
     return page;
   };
 
-  // Envia sem recarregar, para a leitura não parar.
-  const send = async (form) => {
+  // Só o botão usado mostra o indicador, e só se a resposta demorar.
+  const busy = (form, button) => {
     const buttons = [...form.querySelectorAll("button")];
-    buttons.forEach((button) => { button.disabled = true; });
-    const error = byId("error");
-    try {
-      const page = await load(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
-      apply(page);
-      const message = page.getElementById("error");
-      error.hidden = message.hidden;
-      error.textContent = message.textContent;
-      if (message.hidden && form.id === "narration-form") {
-        form.reset();
-        byId("status").textContent = "Salvo no histórico.";
-      }
-    } catch (_) {
-      error.hidden = false;
-      error.textContent = "Não consegui salvar. Recarregue a página; o texto continua no campo até lá.";
-    } finally {
-      buttons.forEach((button) => { button.disabled = false; });
+    const label = button?.innerHTML;
+    buttons.forEach((each) => { each.disabled = true; });
+    const timer = setTimeout(() => {
+      if (!button) return;
+      button.innerHTML = icon("loader-circle", " spin");
+      button.append(form.dataset.busy || "Salvando…");
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      buttons.forEach((each) => { each.disabled = false; });
+      if (button) button.innerHTML = label;
+    };
+  };
+
+  // O erro fica junto do formulário, que pode ter sido redesenhado.
+  const complain = (action, message) => {
+    const form = document.querySelector(`form[action="${action}"]`);
+    if (!form) return toast("error", message);
+    const note = document.createElement("p");
+    note.className = "error form-error";
+    note.setAttribute("role", "alert");
+    note.textContent = message;
+    if (action === "usage/refresh") {
+      const again = document.createElement("button");
+      again.textContent = "Tentar de novo";
+      note.append(" ", again);
     }
+    form.append(note);
+  };
+
+  // Envia sem recarregar, para a leitura não parar.
+  const send = async (form, button = form.querySelector("button:not([type=button])")) => {
+    if (form.dataset.sending) return;
+    form.dataset.sending = "1";
+    const action = form.getAttribute("action");
+    const body = new URLSearchParams(new FormData(form));
+    form.querySelectorAll(".form-error").forEach((note) => note.remove());
+    const done = busy(form, button);
+    let page;
+    try {
+      page = await load(form.action, { method: "POST", body });
+    } catch (error) {
+      done();
+      delete form.dataset.sending;
+      const offline = error instanceof TypeError;
+      return toast("error", offline ? "Sem conexão com o Arauto. Nada foi salvo." : "Não consegui salvar. Recarregue a página.",
+        { label: "Tentar de novo", run: () => { form.dataset.confirmed = "1"; form.requestSubmit(); } });
+    }
+    done();
+    delete form.dataset.sending;
+    apply(page);
+    const message = page.getElementById("error");
+    if (!message.hidden) return complain(action, message.textContent);
+    if (action === "narrations" || action === "links") form.reset();
+    if (action === "usage/refresh") {
+      const read = byId("quota").querySelector("form small");
+      read?.setAttribute("data-fresh", "");
+      read?.prepend("atualizado agora · ");
+    }
+    if (form.dataset.done) toast("success", form.dataset.done);
   };
 
   document.addEventListener("click", (event) => {
@@ -143,15 +239,9 @@
       return ask(form);
     }
     delete form.dataset.confirmed;
-    if (form.dataset.busy) {
-      const button = form.querySelector("button");
-      button.innerHTML = '<svg class="icon spin" aria-hidden="true"><use href="#i-loader-circle"/></svg>';
-      button.append(form.dataset.busy);
-      button.disabled = true;
-    }
     if (form.hasAttribute("data-async")) {
       event.preventDefault();
-      send(form);
+      send(form, event.submitter || undefined);
     }
   });
 
@@ -297,7 +387,7 @@
     data.set("wallpaper", shown);
     fetch(appearance.action, { method: "POST", body: data, keepalive: true })
       .then((response) => { if (!response.ok) throw new Error(); })
-      .catch(() => { byId("status").textContent = "Não consegui salvar o plano de fundo. Recarregue a página."; });
+      .catch(() => { toast("error", "Não consegui salvar o plano de fundo.", { label: "Tentar de novo", run: store }); });
   };
 
   byId("save-appearance").hidden = true;
