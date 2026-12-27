@@ -5,6 +5,7 @@
 1. Abra **Ajustes → Aparência**.
 2. Escolha uma paisagem (Ember Dunes, Forest, Alpine Lake, Coastline, Glacier, Ice Lake, Aurora, Silver Flow, Meadow, Tropical, Neon City, Sakura, Obsidian ou Aquamarine), o fundo Resonance ou o Sólido.
 3. Ajuste **Escurecimento**, **Desfoque** e **Opacidade do vidro**.
+   No celular, o menu e o player continuam quase opacos para o texto de trás não atrapalhar.
 4. No cartão **Tema**, na mesma tela, escolha Escuro, Claro ou Sistema e clique em **Salvar**.
 
 ## Resultado esperado
