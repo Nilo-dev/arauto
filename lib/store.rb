@@ -1,0 +1,98 @@
+require "fileutils"
+require "sqlite3"
+require "uri"
+
+module Arauto
+  class Invalid < StandardError; end
+
+  # Links e histórico de narrações em um único arquivo SQLite.
+  class Store
+    MAX_TITLE = 200
+    MAX_TEXT = 100_000
+    MAX_URL = 2_000
+
+    def initialize(path)
+      FileUtils.mkdir_p(File.dirname(path)) unless path == ":memory:"
+      @db = SQLite3::Database.new(path)
+      @db.results_as_hash = true
+      @db.busy_timeout = 5_000
+      @lock = Mutex.new
+      migrate
+    end
+
+    def links
+      query("SELECT id, title, url FROM links ORDER BY id")
+    end
+
+    def add_link(title, url)
+      url = clean_url(url)
+      title = title.to_s.strip
+      title = URI.parse(url).host if title.empty?
+      insert("INSERT INTO links (title, url) VALUES (?, ?)", [title[0, MAX_TITLE], url])
+    end
+
+    def delete_link(id)
+      query("DELETE FROM links WHERE id = ?", [id.to_i])
+    end
+
+    def narrations(limit = 50)
+      query("SELECT id, title, text, created_at FROM narrations ORDER BY id DESC LIMIT ?", [limit])
+    end
+
+    def add_narration(title, text)
+      text = text.to_s.strip
+      raise Invalid, "O texto está vazio." if text.empty?
+      raise Invalid, "O texto passa de #{MAX_TEXT} caracteres." if text.length > MAX_TEXT
+
+      title = title.to_s.strip
+      title = text.lines.first.strip[0, 60] if title.empty?
+      insert("INSERT INTO narrations (title, text) VALUES (?, ?)", [title[0, MAX_TITLE], text])
+    end
+
+    def delete_narration(id)
+      query("DELETE FROM narrations WHERE id = ?", [id.to_i])
+    end
+
+    private
+
+    # Só aceita http e https: um link "javascript:" executaria código na página.
+    def clean_url(url)
+      url = url.to_s.strip
+      url = "https://#{url}" unless url.match?(%r{\A[a-z][a-z0-9+.-]*:}i)
+      parsed = URI.parse(url)
+      valid = parsed.is_a?(URI::HTTP) && !parsed.host.to_s.empty? && url.length <= MAX_URL
+      raise Invalid, "Endereço inválido. Use http ou https." unless valid
+
+      url
+    rescue URI::InvalidURIError
+      raise Invalid, "Endereço inválido. Use http ou https."
+    end
+
+    def query(sql, params = [])
+      @lock.synchronize { @db.execute(sql, params) }
+    end
+
+    def insert(sql, params)
+      @lock.synchronize do
+        @db.execute(sql, params)
+        @db.last_insert_row_id
+      end
+    end
+
+    def migrate
+      @db.execute_batch(<<~SQL)
+        CREATE TABLE IF NOT EXISTS links (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          url TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS narrations (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          text TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+        );
+      SQL
+    end
+  end
+end
