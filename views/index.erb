@@ -10,6 +10,12 @@
 <body>
   <header>
     <h1>Arauto</h1>
+    <% if password? %>
+      <form method="post" action="logout">
+        <input type="hidden" name="csrf" value="<%= csrf_token %>">
+        <button>Sair</button>
+      </form>
+    <% end %>
   </header>
 
   <% if @error %>

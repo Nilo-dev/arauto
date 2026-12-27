@@ -24,7 +24,7 @@ RSpec.describe "Login" do
 
   def csrf
     get "/login"
-    last_response.body[/name="csrf" value="(\h+)"/, 1]
+    last_response.body[/name="csrf" value="([^"]+)"/, 1]
   end
 
   def login(password)
@@ -91,7 +91,7 @@ RSpec.describe "Login" do
   it "permite sair" do
     login "segredo"
     follow_redirect!
-    token = last_response.body[/name="csrf" value="(\h+)"/, 1]
+    token = last_response.body[/name="csrf" value="([^"]+)"/, 1]
     post "/logout", csrf: token
     get "/"
     expect(last_response).to be_redirect
