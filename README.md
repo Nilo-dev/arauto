@@ -11,12 +11,9 @@ Projeto comunitário, em fase inicial e sem garantia de suporte.
 - Escolha de voz e velocidade, com pausar e parar
 - Tela de login só com senha
 - Receber textos direto do Claude, por um conector
+- Mostrar a cota da assinatura do Claude (opcional)
 
 A leitura usa as vozes do próprio navegador ou do sistema. A qualidade varia entre aparelhos, algumas vozes enviam o texto a um serviço do fabricante, e no celular a leitura pode parar com a tela apagada.
-
-## Próximos passos
-
-- Cota do Claude na página, coletada pelo Claude Code
 
 ## Instalação
 
@@ -136,6 +133,39 @@ Depois, dentro do Claude Code, use `/mcp` para autenticar.
 ### Desconectar
 
 Use **Desconectar o Claude** na página do Arauto ou troque a senha. Depois de 90 dias sem uso, é preciso conectar de novo.
+
+## Cota do Claude
+
+Opcional. Mostra o uso da sessão de 5 horas e da semana, com o botão **Atualizar**. O limite é o mesmo para o chat e o Claude Code.
+
+O servidor pergunta ao Claude Code (`claude -p /usage`), que responde sem chamar o modelo, ou seja, sem gastar cota. O login é feito no próprio Claude Code: o Arauto não vê o seu token.
+
+É preciso um servidor Linux com systemd e um plano pago do Claude.
+
+1. [Instale o Claude Code](https://code.claude.com/docs/en/setup) no servidor, com o mesmo usuário que roda o Arauto.
+2. Faça o login. Funciona por SSH: abra o link no celular ou no computador, autorize e cole o código no terminal. Se o link quebrar em várias linhas, alargue o terminal antes.
+
+   ```sh
+   claude auth login
+   ```
+
+3. Confira se aparecem os percentuais:
+
+   ```sh
+   claude -p /usage --output-format json
+   ```
+
+4. Ligue a leitura, a partir da pasta do Arauto:
+
+   ```sh
+   sudo ./scripts/install-usage.sh
+   ```
+
+A página passa a ler a cada 10 minutos. Se a instalação não encontrar o Claude Code, informe o caminho: `sudo CLAUDE_BIN=$(command -v claude) ./scripts/install-usage.sh`.
+
+Se aparecer **A última leitura falhou**, veja `journalctl -u arauto-usage.service`; em geral o login venceu. A resposta do `/usage` não é um formato documentado: uma atualização do Claude Code pode quebrar a leitura.
+
+Para desligar: `sudo systemctl disable --now arauto-usage.timer arauto-usage.path && rm shared/enabled`.
 
 ## Solução de problemas
 

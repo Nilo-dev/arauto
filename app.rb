@@ -7,6 +7,7 @@ require_relative "lib/connector"
 require_relative "lib/favicon"
 require_relative "lib/session_secret"
 require_relative "lib/store"
+require_relative "lib/usage"
 
 module Arauto
   class App < Sinatra::Base
@@ -18,6 +19,8 @@ module Arauto
     set :database, ENV.fetch("ARAUTO_DB", File.join(__dir__, "data", "arauto.db"))
     set :attempts, Attempts.new
     set :favicon, Favicon.new
+    set :shared, ENV.fetch("ARAUTO_SHARED", File.join(__dir__, "shared"))
+    set :usage_wait, 15
     set :sessions, expire_after: 30 * 24 * 3600, same_site: :lax, httponly: true
     set :session_secret, (proc do
       @session_secret ||= SessionSecret.load(File.join(File.dirname(database), "session_secret"), ENV["ARAUTO_SECRET"])
@@ -31,6 +34,10 @@ module Arauto
 
       def store
         settings.store || self.class.settings.set(:store, Store.new(settings.database)).store
+      end
+
+      def usage
+        Usage.new(settings.shared)
       end
 
       def password?
@@ -93,6 +100,16 @@ module Arauto
       @narrations = store.narrations
       @error = session.delete(:error)
       erb :index
+    end
+
+    post "/usage/refresh" do
+      halt 404 unless usage.enabled?
+      begin
+        session[:error] = "O servidor não respondeu. Veja: journalctl -u arauto-usage.service" unless usage.refresh(settings.usage_wait)
+      rescue SystemCallError
+        session[:error] = "Sem permissão para pedir a leitura. Rode o install-usage.sh de novo."
+      end
+      redirect to("/")
     end
 
     post "/links" do

@@ -23,6 +23,30 @@
   <% end %>
 
   <main>
+    <% if usage.enabled? %>
+      <section>
+        <h2>Cota do Claude</h2>
+        <% usage.windows.each do |window| %>
+          <div class="quota">
+            <span><%= h(window.label) %></span> <strong><%= h(window.percent) %>%</strong>
+            <progress max="100" value="<%= h(window.percent) %>" aria-label="<%= h(window.label) %>"></progress>
+            <% if window.resets %><small>renova <%= h(window.resets) %></small><% end %>
+          </div>
+        <% end %>
+        <% if usage.failed? %>
+          <p class="error">A última leitura falhou. Confira o login do Claude Code no servidor.</p>
+        <% end %>
+        <form method="post" action="usage/refresh" class="actions">
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <button>Atualizar</button>
+          <% if usage.read_at %>
+            <small>lido em <time datetime="<%= usage.read_at.utc.strftime("%Y-%m-%dT%H:%M:%SZ") %>"><%= usage.read_at.utc.strftime("%d/%m %H:%M UTC") %></time></small>
+          <% else %>
+            <small>Nenhuma leitura ainda.</small>
+          <% end %>
+        </form>
+      </section>
+    <% end %>
     <section>
       <h2>Atalhos</h2>
       <ul class="links">

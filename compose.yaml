@@ -12,6 +12,7 @@ services:
       - "${ARAUTO_BIND:-127.0.0.1}:${ARAUTO_PORT:-9292}:9292"
     volumes:
       - dados:/app/data
+      - ./shared:/app/shared
 
 volumes:
   dados:
