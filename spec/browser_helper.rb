@@ -5,9 +5,16 @@ require "capybara/cuprite"
 require_relative "../app"
 
 Capybara.register_driver(:arauto) do |app|
-  Capybara::Cuprite::Driver.new(app, window_size: [1280, 800], browser_options: { "no-sandbox" => nil }, process_timeout: 30)
+  Capybara::Cuprite::Driver.new(app, window_size: [1280, 800], browser_options: { "no-sandbox" => nil, "blink-settings" => "primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2" }, process_timeout: 30)
 end
 Capybara.server = :puma, { Silent: true }
+
+# Os ícones dos atalhos vêm da internet; nos testes, ficam as iniciais.
+NoFavicons = lambda do |env|
+  return [404, { "content-type" => "text/plain" }, ["sem ícone"]] if env["PATH_INFO"].match?(%r{\A/links/\d+/icon\z})
+
+  Arauto::App.call(env)
+end
 
 module BrowserHelpers
   def emulate(*features)
@@ -29,7 +36,7 @@ RSpec.shared_context "navegador" do
   before do
     Arauto::App.set :store, store
     Arauto::App.set :password, nil
-    Capybara.app = Arauto::App
+    Capybara.app = NoFavicons
   end
 
   after { emulate }

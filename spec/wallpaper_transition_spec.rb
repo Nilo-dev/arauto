@@ -38,7 +38,7 @@ RSpec.describe "Transição de wallpaper", type: :feature, driver: :arauto do
     WallpaperGate.reset
     Arauto::App.set :store, store
     Arauto::App.set :password, nil
-    Capybara.app = WallpaperGate.new(Arauto::App)
+    Capybara.app = WallpaperGate.new(NoFavicons)
     page.driver.browser.page.command("Network.clearBrowserCache")
   end
 

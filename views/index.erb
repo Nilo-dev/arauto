@@ -25,6 +25,9 @@
     <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" /><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" /><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" /><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></symbol>
     <symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
     <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></symbol>
   </svg>
 
   <div class="shell">
@@ -42,7 +45,7 @@
       <header>
         <a class="brand mobile" href="#inicio"><img src="logo.svg" alt="" width="28" height="28">Arauto</a>
         <small>Seu espaço de trabalho</small>
-        <a class="button icon-button" href="#ajustes" aria-label="Ajustes"><svg aria-hidden="true"><use href="#i-settings"/></svg></a>
+        <a class="button icon-button" href="#ajustes" aria-label="Ajustes" data-tip="Ajustes"><svg aria-hidden="true"><use href="#i-settings"/></svg></a>
       </header>
 
       <p class="error" id="error" role="alert"<%= " hidden" unless @error %>><%= h(@error) %></p>
@@ -57,7 +60,7 @@
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
-          <button class="go" aria-label="Pesquisar"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          <button class="go" aria-label="Pesquisar" data-tip="Pesquisar"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
         </form>
 
         <div class="grid">
@@ -108,6 +111,7 @@
 
         <div class="block glass">
           <div class="row"><h2>Atalhos</h2><a class="button" href="#ajustes" data-focus="new-link">Editar</a></div>
+          <% if @links.empty? %><p class="empty">Nenhum atalho ainda.</p><% end %>
           <ul class="apps">
             <% @links.each do |link| %>
               <li>
@@ -125,7 +129,7 @@
           <div class="row"><h2>Recentes</h2><a class="button" href="#historico">Ver histórico</a></div>
           <div id="recent-list">
             <% if @narrations.empty? %>
-              <p>Nada por aqui ainda.</p>
+              <p class="empty">Nada por aqui ainda. <a class="link" href="#narrar">Narrar um texto</a></p>
             <% end %>
             <% @narrations.first(2).each do |item| %>
               <div class="entry row">
@@ -160,10 +164,10 @@
           <p>Suas narrações em um só lugar.</p>
         </div>
         <input type="search" id="history-search" placeholder="Buscar narrações" aria-label="Buscar narrações">
-        <p id="no-match" role="status" hidden>Nenhuma narração encontrada para essa busca.</p>
+        <p id="no-match" class="empty" role="status" hidden>Nenhuma narração encontrada para essa busca.</p>
         <div class="glass" id="history-list">
           <% if @narrations.empty? %>
-            <p>Nada por aqui ainda. Narre um texto ou envie um pelo Claude.</p>
+            <p class="empty">Nada por aqui ainda. Narre um texto ou envie um pelo Claude.</p>
           <% end %>
           <% @narrations.each do |item| %>
             <article class="entry" data-id="<%= h(item["id"]) %>">
@@ -238,13 +242,12 @@
         <form class="glass" method="post" action="preferences">
           <h2>Aparência e saudação</h2>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
-          <label>Tema
-            <select name="theme">
-              <% { "dark" => "Escuro", "light" => "Claro", "system" => "Sistema" }.each do |value, label| %>
-                <option value="<%= value %>"<%= " selected" if theme == value %>><%= label %></option>
-              <% end %>
-            </select>
-          </label>
+          <fieldset class="segmented">
+            <legend>Tema</legend>
+            <% [["dark", "Escuro", "moon"], ["light", "Claro", "sun"], ["system", "Sistema", "monitor"]].each do |value, label, icon| %>
+              <label><input type="radio" name="theme" value="<%= value %>"<%= " checked" if theme == value %>><svg class="icon" aria-hidden="true"><use href="#i-<%= icon %>"/></svg><%= label %></label>
+            <% end %>
+          </fieldset>
           <label>Seu nome (opcional) <input name="name" maxlength="40" value="<%= h(display_name) %>" autocomplete="given-name"></label>
           <button>Salvar</button>
         </form>
@@ -279,7 +282,7 @@
           <% end %>
           <small id="low-opacity"<%= " hidden" if slider("opacity") >= 65 %>>Abaixo de 65% a leitura pode piorar.</small>
           <input type="hidden" name="glass" value="0">
-          <label class="check"><input type="checkbox" name="glass" value="1"<%= " checked" if glass? %>> Efeitos de vidro</label>
+          <label class="check"><input type="checkbox" role="switch" name="glass" value="1"<%= " checked" if glass? %>> Efeitos de vidro</label>
           <div class="actions">
             <button id="save-appearance">Salvar</button>
             <button name="reset" value="1">Restaurar padrões</button>
@@ -349,5 +352,14 @@
     <button type="button" id="pause">Pausar</button>
     <button type="button" id="stop">Parar</button>
   </div>
+  <dialog id="confirm" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="ok" class="danger" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

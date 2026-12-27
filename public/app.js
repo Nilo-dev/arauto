@@ -118,9 +118,31 @@
     if (link) focusNext = link.dataset.focus;
   });
 
+  // Confirmação na própria página; Esc cancela e o foco volta ao botão.
+  const dialog = byId("confirm");
+  let asking = null;
+  const ask = (form) => {
+    asking = form;
+    byId("confirm-text").textContent = form.dataset.confirm;
+    byId("confirm-ok").textContent = form.querySelector("button").textContent.trim().split(" ")[0];
+    dialog.returnValue = "";
+    dialog.showModal();
+  };
+  dialog.addEventListener("close", () => {
+    const form = asking;
+    asking = null;
+    if (!form || dialog.returnValue !== "ok") return;
+    form.dataset.confirmed = "1";
+    form.requestSubmit();
+  });
+
   document.addEventListener("submit", (event) => {
     const form = event.target;
-    if (form.dataset.confirm && !confirm(form.dataset.confirm)) return event.preventDefault();
+    if (form.dataset.confirm && !form.dataset.confirmed) {
+      event.preventDefault();
+      return ask(form);
+    }
+    delete form.dataset.confirmed;
     if (form.dataset.busy) {
       const button = form.querySelector("button");
       button.innerHTML = '<svg class="icon spin" aria-hidden="true"><use href="#i-loader-circle"/></svg>';
