@@ -1,0 +1,5 @@
+.env
+data/
+.bundle/
+vendor/
+Gemfile.lock

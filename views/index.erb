@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arauto</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="player.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Arauto</h1>
+  </header>
+
+  <% if @error %>
+    <p class="error" role="alert"><%= h(@error) %></p>
+  <% end %>
+
+  <main>
+    <section>
+      <h2>Atalhos</h2>
+      <ul class="links">
+        <% @links.each do |link| %>
+          <li>
+            <a href="<%= h(link["url"]) %>" rel="noreferrer"><%= h(link["title"]) %></a>
+            <form method="post" action="links/<%= h(link["id"]) %>/delete" data-confirm="Remover este atalho?">
+              <input type="hidden" name="csrf" value="<%= csrf_token %>">
+              <button class="remove" aria-label="Remover <%= h(link["title"]) %>">×</button>
+            </form>
+          </li>
+        <% end %>
+      </ul>
+      <details>
+        <summary>Adicionar atalho</summary>
+        <form method="post" action="links">
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <label>Nome <input name="title" maxlength="200"></label>
+          <label>Endereço <input name="url" required placeholder="exemplo.com"></label>
+          <button>Adicionar</button>
+        </form>
+      </details>
+    </section>
+
+    <section>
+      <h2>Narrar um texto</h2>
+      <form method="post" action="narrations">
+        <input type="hidden" name="csrf" value="<%= csrf_token %>">
+        <label>Título (opcional) <input name="title" maxlength="200"></label>
+        <label>Texto <textarea name="text" rows="6" required maxlength="100000"></textarea></label>
+        <button>Salvar no histórico</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Histórico</h2>
+      <div class="controls">
+        <label>Voz <select id="voice"></select></label>
+        <label>Velocidade
+          <select id="rate">
+            <option value="0.8">0,8×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1,25×</option>
+            <option value="1.5">1,5×</option>
+          </select>
+        </label>
+        <button type="button" id="pause" disabled>Pausar</button>
+        <button type="button" id="stop" disabled>Parar</button>
+      </div>
+      <p id="status" role="status"></p>
+      <% if @narrations.empty? %>
+        <p>Nada por aqui ainda. Cole um texto acima.</p>
+      <% end %>
+      <% @narrations.each do |item| %>
+        <article>
+          <h3><%= h(item["title"]) %></h3>
+          <time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time>
+          <details>
+            <summary>Ver texto</summary>
+            <p class="text"><%= h(item["text"]) %></p>
+          </details>
+          <div class="actions">
+            <button type="button" class="play">Ouvir</button>
+            <form method="post" action="narrations/<%= h(item["id"]) %>/delete" data-confirm="Apagar do histórico?">
+              <input type="hidden" name="csrf" value="<%= csrf_token %>">
+              <button class="remove">Apagar</button>
+            </form>
+          </div>
+        </article>
+      <% end %>
+    </section>
+  </main>
+</body>
+</html>
