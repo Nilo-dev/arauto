@@ -121,6 +121,186 @@
           "bytes": 5442
         }
       }
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "72% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "glacier/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 108020
+        },
+        "mobile": {
+          "path": "glacier/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 47108
+        },
+        "thumbnail": {
+          "path": "glacier/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 5518
+        }
+      }
+    },
+    {
+      "id": "ice-lake",
+      "name": "Ice Lake",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "65% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "ice-lake/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 311286
+        },
+        "mobile": {
+          "path": "ice-lake/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 97266
+        },
+        "thumbnail": {
+          "path": "ice-lake/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 12490
+        }
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "65% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "aurora/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 54896
+        },
+        "mobile": {
+          "path": "aurora/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 21444
+        },
+        "thumbnail": {
+          "path": "aurora/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 4058
+        }
+      }
+    },
+    {
+      "id": "silver-flow",
+      "name": "Silver Flow",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "62% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "silver-flow/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 34078
+        },
+        "mobile": {
+          "path": "silver-flow/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 13028
+        },
+        "thumbnail": {
+          "path": "silver-flow/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 2720
+        }
+      }
+    },
+    {
+      "id": "meadow",
+      "name": "Meadow",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "55% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "meadow/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 202836
+        },
+        "mobile": {
+          "path": "meadow/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 60968
+        },
+        "thumbnail": {
+          "path": "meadow/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 8868
+        }
+      }
+    },
+    {
+      "id": "tropical",
+      "name": "Tropical",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "75% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "tropical/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 184380
+        },
+        "mobile": {
+          "path": "tropical/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 41780
+        },
+        "thumbnail": {
+          "path": "tropical/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 7284
+        }
+      }
     }
   ]
 }
