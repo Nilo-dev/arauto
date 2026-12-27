@@ -82,6 +82,12 @@ location / {
 }
 ```
 
+## Plano de fundo
+
+Em **Ajustes → Plano de fundo**, escolha uma das quatro paisagens, o fundo Resonance ou uma cor sólida, e ajuste escurecimento, desfoque e opacidade do vidro. Em aparelho lento, desligue os efeitos de vidro.
+
+As paisagens são [CC0](public/wallpapers/LICENSE.md). O código é AGPL-3.0.
+
 ## Usar como página inicial
 
 Defina o endereço do seu Arauto como página inicial do navegador:

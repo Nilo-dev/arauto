@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "default": "ember-dunes",
+  "wallpapers": [
+    {
+      "id": "ember-dunes",
+      "name": "Ember Dunes",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "65% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "ember-dunes/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 62110
+        },
+        "mobile": {
+          "path": "ember-dunes/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 25562
+        },
+        "thumbnail": {
+          "path": "ember-dunes/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 3290
+        }
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "58% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "forest/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 230556
+        },
+        "mobile": {
+          "path": "forest/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 72650
+        },
+        "thumbnail": {
+          "path": "forest/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 8854
+        }
+      }
+    },
+    {
+      "id": "alpine-lake",
+      "name": "Alpine Lake",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "65% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "alpine-lake/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 126902
+        },
+        "mobile": {
+          "path": "alpine-lake/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 17346
+        },
+        "thumbnail": {
+          "path": "alpine-lake/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 6302
+        }
+      }
+    },
+    {
+      "id": "coastline",
+      "name": "Coastline",
+      "origin": "Imagem sintética gerada com OpenAI para Arauto",
+      "licenseStatus": "CC0-1.0",
+      "position": {
+        "desktop": "72% center",
+        "mobile": "center"
+      },
+      "variants": {
+        "desktop": {
+          "path": "coastline/desktop.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 168300
+        },
+        "mobile": {
+          "path": "coastline/mobile.webp",
+          "width": 529,
+          "height": 941,
+          "bytes": 37120
+        },
+        "thumbnail": {
+          "path": "coastline/thumbnail.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 5442
+        }
+      }
+    }
+  ]
+}

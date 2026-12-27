@@ -5,10 +5,10 @@
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <title>Arauto</title>
   <script>document.documentElement.classList.add("js")</script>
-  <script src="player.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="<%= asset("player.js") %>" defer></script>
+  <script src="<%= asset("app.js") %>" defer></script>
 </head>
-<body>
+<%= erb :_backdrop, locals: { klass: nil } %>
   <% connected = password? && store.connected?(password_mark) %>
   <% areas = [["inicio", "Início"], ["narrar", "Narrar"], ["historico", "Histórico"], ["ajustes", "Ajustes"]] %>
   <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -39,8 +39,10 @@
       <p class="error" id="error" role="alert"<%= " hidden" unless @error %>><%= h(@error) %></p>
 
       <section class="page" id="inicio">
-        <h1 tabindex="-1" id="greeting" data-name="<%= h(display_name) %>">Olá<%= ", #{h(display_name)}" unless display_name.empty? %>.</h1>
-        <p>Tudo o que você precisa para continuar criando.</p>
+        <div class="hero">
+          <h1 tabindex="-1" id="greeting" data-name="<%= h(display_name) %>">Olá<%= ", #{h(display_name)}" unless display_name.empty? %>.</h1>
+          <p>Tudo o que você precisa para continuar criando.</p>
+        </div>
 
         <form class="search" method="post" action="go" role="search">
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
@@ -126,8 +128,10 @@
       </section><!-- /inicio -->
 
       <section class="page" id="narrar">
-        <h1 tabindex="-1">Narrar</h1>
-        <p>Transforme texto em voz.</p>
+        <div class="hero">
+          <h1 tabindex="-1">Narrar</h1>
+          <p>Transforme texto em voz.</p>
+        </div>
         <form class="glass" id="narration-form" method="post" action="narrations" data-async>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <label>Título (opcional) <input name="title" maxlength="200" placeholder="Dê um nome à narração"></label>
@@ -141,8 +145,10 @@
       </section><!-- /narrar -->
 
       <section class="page" id="historico">
-        <h1 tabindex="-1">Histórico</h1>
-        <p>Suas narrações em um só lugar.</p>
+        <div class="hero">
+          <h1 tabindex="-1">Histórico</h1>
+          <p>Suas narrações em um só lugar.</p>
+        </div>
         <input type="search" id="history-search" placeholder="Buscar narrações" aria-label="Buscar narrações">
         <p id="no-match" role="status" hidden>Nenhuma narração encontrada para essa busca.</p>
         <div class="glass" id="history-list">
@@ -169,8 +175,10 @@
       </section><!-- /historico -->
 
       <section class="page" id="ajustes">
-        <h1 tabindex="-1">Ajustes</h1>
-        <p>Personalize seu espaço.</p>
+        <div class="hero">
+          <h1 tabindex="-1">Ajustes</h1>
+          <p>Personalize seu espaço.</p>
+        </div>
 
         <div class="glass">
           <h2>Integrações</h2>
@@ -229,6 +237,41 @@
           </label>
           <label>Seu nome (opcional) <input name="name" maxlength="40" value="<%= h(display_name) %>" autocomplete="given-name"></label>
           <button>Salvar</button>
+        </form>
+
+        <form class="glass" id="appearance" method="post" action="appearance" data-default="<%= wallpapers.default %>">
+          <h2>Plano de fundo</h2>
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <fieldset class="choices">
+            <legend>Fundo</legend>
+            <% wallpapers.photos.each do |photo| %>
+              <label class="choice">
+                <input type="radio" name="wallpaper" value="<%= h(photo.id) %>"<%= " checked" if wallpaper == photo.id %> data-desktop="<%= photo.files[:desktop] %>" data-mobile="<%= photo.files[:mobile] %>" data-desktop-position="<%= photo.position[:desktop] %>" data-mobile-position="<%= photo.position[:mobile] %>">
+                <img src="<%= photo.files[:thumbnail] %>" alt="" width="320" height="180" loading="lazy">
+                <span><%= h(photo.name) %></span>
+              </label>
+            <% end %>
+            <% Arauto::Wallpapers::PLAIN.each do |id, name| %>
+              <label class="choice">
+                <input type="radio" name="wallpaper" value="<%= id %>"<%= " checked" if wallpaper == id %>>
+                <i class="swatch <%= id %>"></i>
+                <span><%= name %></span>
+              </label>
+            <% end %>
+          </fieldset>
+          <% { "dim" => ["Escurecimento", "%"], "blur" => ["Desfoque", "px"], "opacity" => ["Opacidade do vidro", "%"] }.each do |name, (label, unit)| %>
+            <% default, min, max = Arauto::App::SLIDERS[name] %>
+            <label><%= label %> <output><%= slider(name) %><%= unit %></output>
+              <input type="range" name="<%= name %>" min="<%= min %>" max="<%= max %>" value="<%= slider(name) %>" data-default="<%= default %>" data-unit="<%= unit %>">
+            </label>
+          <% end %>
+          <small id="low-opacity"<%= " hidden" if slider("opacity") >= 65 %>>Abaixo de 65% a leitura pode piorar.</small>
+          <input type="hidden" name="glass" value="0">
+          <label class="check"><input type="checkbox" name="glass" value="1"<%= " checked" if glass? %>> Efeitos de vidro</label>
+          <div class="actions">
+            <button id="save-appearance">Salvar</button>
+            <button name="reset" value="1">Restaurar padrões</button>
+          </div>
         </form>
 
         <div class="glass">

@@ -5,7 +5,7 @@
   <link rel="icon" type="image/svg+xml" href="<%= url("/logo.svg", false) %>">
   <title>Autorizar acesso · Arauto</title>
 </head>
-<body class="login">
+<%= erb :_backdrop, locals: { klass: "login" } %>
   <main>
     <h1 class="brand"><img src="<%= url("/logo.svg", false) %>" alt="" width="40" height="40">Arauto</h1>
     <section class="glass">

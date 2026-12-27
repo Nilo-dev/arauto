@@ -1,0 +1,2 @@
+<body<%= %( class="#{klass}") if klass %> data-wallpaper="<%= h(wallpaper) %>"<%= " data-photo" if wallpapers.find(wallpaper) %> data-glass="<%= glass? ? "on" : "off" %>" style="--dim:<%= slider("dim") / 100.0 %>; --blur:<%= slider("blur") %>px; --opacity:<%= slider("opacity") / 100.0 %>">
+<div class="wallpaper" aria-hidden="true"></div>
