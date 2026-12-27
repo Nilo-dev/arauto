@@ -1,6 +1,6 @@
 # 013 — Quatro wallpapers complementares
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovada em 27/12/2026.
 
 ## Objetivo
 
@@ -12,9 +12,9 @@ Acrescentar Neon City, Sakura, Obsidian e Aquamarine ao final do manifesto. A co
 - Cerca de 1,2 MB a mais no repositório. O carregamento continua sob demanda e sem serviço externo.
 - Origem: imagens sintéticas geradas com OpenAI para o Arauto.
 
-## Licença (decisão do mantenedor)
+## Licença
 
-As quatro entram como `pending-project-owner-review`. `LICENSE.md` passa a separar as dez CC0 das quatro pendentes, e README e guia deixam de dizer que todas as paisagens são CC0. Como o repositório é público, publicar os arquivos os deixa visíveis sem permissão de reuso definida.
+As quatro são CC0 1.0, por decisão do mantenedor em 27/12/2026.
 
 ## Critérios de aceite
 
@@ -27,4 +27,4 @@ As quatro entram como `pending-project-owner-review`. `LICENSE.md` passa a separ
 
 ## Testes
 
-`spec/wallpaper_spec.rb` precisa mudar (pede aprovação): lista de 14 e licença conferida por grupo, em vez de todas CC0.
+`spec/wallpaper_spec.rb` precisa mudar (pede aprovação): lista de 14 e 16 opções.
