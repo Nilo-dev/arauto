@@ -54,6 +54,14 @@ module Arauto
       { "type" => type, "data" => data }
     end
 
+    def setting(name)
+      query("SELECT value FROM settings WHERE name = ?", [name]).first&.fetch("value")
+    end
+
+    def save_setting(name, value)
+      query("INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)", [name, value])
+    end
+
     def narrations(limit = 50)
       query("SELECT id, title, text, created_at FROM narrations ORDER BY id DESC LIMIT ?", [limit])
     end
@@ -146,6 +154,10 @@ module Arauto
           client_id TEXT NOT NULL,
           redirect_uri TEXT,
           challenge TEXT
+        );
+        CREATE TABLE IF NOT EXISTS settings (
+          name TEXT PRIMARY KEY,
+          value TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS icons (
           link_id INTEGER PRIMARY KEY,
