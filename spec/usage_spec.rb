@@ -156,8 +156,8 @@ RSpec.describe "Cota do Claude" do
     end
   end
 
-  it "está no README" do
-    readme = File.read(File.join(root, "README.md"), encoding: "UTF-8")
-    expect(readme).to include("## Cota do Claude", "claude auth login", "install-usage.sh")
+  it "está na documentação" do
+    page = File.read(File.join(root, "docs/integrations/claude/usage-limits.md"), encoding: "UTF-8")
+    expect(page).to include("## Cota do Claude", "claude auth login", "install-usage.sh")
   end
 end

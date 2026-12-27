@@ -87,8 +87,8 @@ RSpec.describe "Campo de busca e endereço" do
     expect(last_response.status).to eq(403)
   end
 
-  it "explica no README como definir a página inicial" do
-    readme = File.read(File.expand_path("../README.md", __dir__), encoding: "UTF-8")
-    expect(readme).to include("## Usar como página inicial")
+  it "explica na documentação como definir a página inicial" do
+    page = File.read(File.expand_path("../docs/guides/browser-homepage.md", __dir__), encoding: "UTF-8")
+    expect(page).to include("# Usar como página inicial")
   end
 end

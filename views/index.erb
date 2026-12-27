@@ -84,7 +84,7 @@
                 <button>Atualizar</button>
               </form>
             <% else %>
-              <p>Para ver o uso aqui, ative a leitura no servidor. <a class="link" href="https://github.com/Nilo-dev/arauto#cota-do-claude">Como ativar</a></p>
+              <p>Para ver o uso aqui, ative a leitura no servidor. <a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/integrations/claude/usage-limits.md#cota-do-claude">Como ativar</a></p>
             <% end %>
           </article>
 
@@ -141,7 +141,7 @@
             <button>Salvar no histórico</button>
           </div>
         </form>
-        <p id="no-voices" class="error" hidden>Nenhuma voz encontrada. As vozes vêm do seu aparelho e navegador, não do Arauto. Você ainda pode escrever e salvar. <a class="link" href="https://github.com/Nilo-dev/arauto#vozes">Veja como resolver</a>.</p>
+        <p id="no-voices" class="error" hidden>Nenhuma voz encontrada. As vozes vêm do seu aparelho e navegador, não do Arauto. Você ainda pode escrever e salvar. <a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/guides/voices.md">Veja como resolver</a>.</p>
       </section><!-- /narrar -->
 
       <section class="page" id="historico">
@@ -197,7 +197,7 @@
               <p>Endereço do conector:</p>
               <p><code><%= h("#{request.base_url}/mcp") %></code></p>
               <% unless request.ssl? %>
-                <p class="error">O claude.ai só conecta por HTTPS. <a class="link" href="https://github.com/Nilo-dev/arauto#acesso-pela-internet-https">Veja como configurar</a>.</p>
+                <p class="error">O claude.ai só conecta por HTTPS. <a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/administration/remote-access.md">Veja como configurar</a>.</p>
               <% end %>
               <ol>
                 <li>No claude.ai, abra Personalizar → Conectores e adicione um conector personalizado.</li>
@@ -205,7 +205,7 @@
                 <li>Em "OAuth client", escolha Registro automático (DCR).</li>
                 <li>Conecte, digite a senha do Arauto se ela for pedida e clique em Autorizar.</li>
               </ol>
-              <p><a class="link" href="https://github.com/Nilo-dev/arauto#conectar-o-claude">Guia completo e solução de problemas</a></p>
+              <p><a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/integrations/claude/connector.md">Guia completo e solução de problemas</a></p>
             </details>
           <% end %>
         </div>
@@ -241,6 +241,7 @@
 
         <form class="glass" id="appearance" method="post" action="appearance" data-default="<%= wallpapers.default %>">
           <h2>Plano de fundo</h2>
+          <p><a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/guides/appearance.md">Sobre os fundos e o vidro</a></p>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <fieldset class="choices">
             <legend>Fundo</legend>
@@ -319,7 +320,7 @@
 
         <div class="glass">
           <h2>Geral</h2>
-          <p>Defina o endereço do Arauto como página inicial nas configurações do navegador. <a class="link" href="https://github.com/Nilo-dev/arauto#usar-como-página-inicial">Passo a passo</a></p>
+          <p>Defina o endereço do Arauto como página inicial nas configurações do navegador. <a class="link" href="https://github.com/Nilo-dev/arauto/blob/main/docs/guides/browser-homepage.md">Passo a passo</a></p>
           <% if password? %>
             <form method="post" action="logout">
               <input type="hidden" name="csrf" value="<%= csrf_token %>">
