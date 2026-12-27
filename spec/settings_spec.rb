@@ -100,7 +100,7 @@ RSpec.describe "Marcação dos Ajustes" do
   it "tem as sete categorias e todos os campos de antes" do
     CATEGORIES.each { |category| expect(html).to include(%(data-category="#{category}"), %(href="#ajustes/#{category}")) }
     expect(html).to include('name="name"', 'name="theme"', 'name="wallpaper"', 'name="engine"', 'id="voice"', 'id="rate"', 'id="integrations"', 'id="links-card"')
-    expect(html).not_to include("icon-button")
+    expect(html[%r{<header>.*?</header>}m]).not_to include(%(href="#ajustes"))
   end
 
   it "mostra a versão em execução" do

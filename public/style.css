@@ -235,6 +235,14 @@ progress::-moz-progress-bar { background: var(--orange); border-radius: 9px; }
   backdrop-filter: blur(24px);
 }
 .player h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .icon-button { flex: none; }
+.player select { width: auto; margin: 0; }
+.player progress { height: 5px; margin: .25rem 0 0; }
+#player-more { margin-top: .625rem; }
+#expand { display: none; }
+body:has(#player:not([hidden])) main { padding-bottom: calc(var(--player-h, 6rem) + 7rem); }
+/* A barra já mostra o estado; o aviso fica só para o leitor de tela. */
+body:has(#player:not([hidden])) #status { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #status { position: fixed; z-index: 6; right: 24px; bottom: 100px; margin: 0; padding: .375rem .75rem; max-width: min(90vw, 28rem); background: var(--bar); border: 1px solid var(--border); border-radius: 12px; font-size: .8125rem; color: var(--text); }
 #status:empty { opacity: 0; border: 0; padding: 0; }
 
@@ -269,7 +277,16 @@ progress::-moz-progress-bar { background: var(--orange); border-radius: 9px; }
   .glass { padding: 1.25rem; border-radius: 20px; }
   .block { margin-top: 1.75rem; }
   .apps { grid-template-columns: repeat(3, 1fr); }
-  .player { left: 10px; right: 10px; bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .player { left: 10px; right: 10px; bottom: calc(82px + env(safe-area-inset-bottom)); padding: .5rem .625rem; }
+  .player .row { gap: .5rem; }
+  #expand { display: inline-flex; border: 0; background: transparent; }
+  .player #pause, .player #stop { padding-inline: .5rem; font-size: .875rem; }
+  .player #now small { display: block; }
+  #expand[aria-expanded="true"] svg { rotate: 180deg; }
+  #expand:not([aria-expanded="true"]) ~ * { flex: none; }
+  .player:has(#expand[aria-expanded="false"]) #player-more { display: none; }
+  #player-more { flex-wrap: wrap; }
+  #player-more .grow { flex-basis: 8rem; }
   #status { right: 10px; bottom: calc(168px + env(safe-area-inset-bottom)); }
 }
 /* A âncora de cada área não deve esconder o topo da página. */

@@ -31,7 +31,7 @@ RSpec.describe "Componentes", type: :feature, driver: :arauto do
   it "mantém os selects nativos e abre a lista dentro da tela em 320px" do
     page.current_window.resize_to(320, 640)
     settings("atalhos")
-    expect(js("[...document.querySelectorAll('select')].map((s) => s.id || s.name)")).to eq(%w[engine voice rate])
+    expect(js("[...document.querySelectorAll('select')].map((s) => s.id || s.name)")).to eq(%w[engine voice rate player-rate])
     expect(js("getComputedStyle(document.querySelector('select[name=engine]')).appearance")).to eq("base-select")
     find("select[name=engine]").click
     right = js("Math.max(...[...document.querySelectorAll('select[name=engine] option')].map((o) => o.getBoundingClientRect().right))")
