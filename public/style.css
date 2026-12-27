@@ -286,6 +286,7 @@ body[data-wallpaper="resonance"] {
 }
 .wallpaper { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; }
 body:not([data-photo]) .wallpaper { display: none; }
+.wallpaper-next { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
 .wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--scrim) 0, var(--scrim) 220px, transparent 62%), rgba(0, 0, 0, var(--dim, .25)); }
 
 /* Sobre paisagem, o destaque fica mais claro para se ler no vidro. */
@@ -347,6 +348,7 @@ body[data-photo] #no-match { padding: .5rem .75rem; border-radius: 12px; }
 .swatch.solid { background: var(--bg); border: 1px solid var(--control); }
 .swatch.resonance { background: radial-gradient(ellipse at 90% 0%, var(--glow-a), transparent 70%), radial-gradient(ellipse at 10% 100%, var(--glow-b), transparent 70%), var(--bg); border: 1px solid var(--control); }
 .choice:has(:checked) { border-color: var(--accent); }
+.choice[data-loading]::after { content: ""; position: absolute; top: .875rem; right: .875rem; width: var(--icon-s); height: var(--icon-s); border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; box-shadow: 0 0 6px rgba(0, 0, 0, .6); animation: spin .8s linear infinite; }
 .choice input:checked ~ span::before {
   content: "";
   display: inline-block;
