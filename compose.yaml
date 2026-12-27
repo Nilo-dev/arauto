@@ -1,13 +1,15 @@
 services:
   arauto:
     build: .
+    image: arauto
+    container_name: arauto
     restart: unless-stopped
     environment:
       ARAUTO_PASSWORD: ${ARAUTO_PASSWORD:?defina ARAUTO_PASSWORD no arquivo .env}
       ARAUTO_SECRET: ${ARAUTO_SECRET:-}
       RACK_ENV: production
     ports:
-      - "127.0.0.1:${ARAUTO_PORT:-9292}:9292"
+      - "${ARAUTO_BIND:-127.0.0.1}:${ARAUTO_PORT:-9292}:9292"
     volumes:
       - dados:/app/data
 
