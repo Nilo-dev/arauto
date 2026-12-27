@@ -3,6 +3,7 @@ require "rack/utils"
 require "securerandom"
 require "sinatra/base"
 require_relative "lib/attempts"
+require_relative "lib/favicon"
 require_relative "lib/session_secret"
 require_relative "lib/store"
 
@@ -13,6 +14,7 @@ module Arauto
     set :password, ENV["ARAUTO_PASSWORD"]
     set :database, ENV.fetch("ARAUTO_DB", File.join(__dir__, "data", "arauto.db"))
     set :attempts, Attempts.new
+    set :favicon, Favicon.new
     set :sessions, expire_after: 30 * 24 * 3600, same_site: :lax, httponly: true
     set :session_secret, (proc do
       @session_secret ||= SessionSecret.load(File.join(File.dirname(database), "session_secret"), ENV["ARAUTO_SECRET"])
@@ -83,6 +85,23 @@ module Arauto
 
     post "/links" do
       with_validation { store.add_link(params[:title], params[:url]) }
+    end
+
+    # A busca acontece quando o navegador pede a imagem, sem atrasar a página.
+    get "/links/:id/icon" do
+      link = store.link(params[:id]) or halt 404
+      icon = store.icon(link["id"])
+      unless icon
+        type, data = settings.favicon.find(link["url"])
+        icon = store.save_icon(link["id"], type, data)
+      end
+      halt 404 unless icon["type"]
+
+      headers "content-type" => icon["type"],
+              "cache-control" => "private, max-age=86400",
+              "x-content-type-options" => "nosniff",
+              "content-security-policy" => "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+      icon["data"]
     end
 
     post "/links/:id/delete" do

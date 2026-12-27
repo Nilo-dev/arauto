@@ -28,6 +28,7 @@
       <ul class="links">
         <% @links.each do |link| %>
           <li>
+            <img class="icon" src="links/<%= h(link["id"]) %>/icon" alt="" width="20" height="20">
             <a href="<%= h(link["url"]) %>" rel="noreferrer"><%= h(link["title"]) %></a>
             <form method="post" action="links/<%= h(link["id"]) %>/delete" data-confirm="Remover este atalho?">
               <input type="hidden" name="csrf" value="<%= csrf_token %>">
