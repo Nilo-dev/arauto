@@ -3,6 +3,7 @@ require "rack/utils"
 require "securerandom"
 require "sinatra/base"
 require_relative "lib/attempts"
+require_relative "lib/favicon"
 require_relative "lib/session_secret"
 require_relative "lib/store"
 
