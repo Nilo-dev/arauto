@@ -17,4 +17,13 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
       - run: bundle exec rspec
-      - run: docker build .
+      - name: Sobe o contêiner e abre a tela de login
+        env:
+          ARAUTO_PASSWORD: senha-do-ci
+        run: |
+          docker compose up -d --build
+          curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:9292/login | grep -q 'type="password"'
+      - if: failure()
+        run: docker compose logs
+        env:
+          ARAUTO_PASSWORD: senha-do-ci

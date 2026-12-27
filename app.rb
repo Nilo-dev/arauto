@@ -1,6 +1,9 @@
+require "openssl"
 require "rack/utils"
 require "securerandom"
 require "sinatra/base"
+require_relative "lib/attempts"
+require_relative "lib/session_secret"
 require_relative "lib/store"
 
 module Arauto
@@ -9,9 +12,11 @@ module Arauto
     set :store, nil
     set :password, ENV["ARAUTO_PASSWORD"]
     set :database, ENV.fetch("ARAUTO_DB", File.join(__dir__, "data", "arauto.db"))
-    enable :sessions
-    secret = ENV["ARAUTO_SECRET"].to_s
-    set :session_secret, secret.empty? ? SecureRandom.hex(64) : secret
+    set :attempts, Attempts.new
+    set :sessions, expire_after: 30 * 24 * 3600, same_site: :lax, httponly: true
+    set :session_secret, (proc do
+      @session_secret ||= SessionSecret.load(File.join(File.dirname(database), "session_secret"), ENV["ARAUTO_SECRET"])
+    end)
 
     helpers do
       # Todo valor vindo do usuário passa por aqui na view.
@@ -23,14 +28,50 @@ module Arauto
         settings.store || self.class.settings.set(:store, Store.new(settings.database)).store
       end
 
+      def password?
+        !settings.password.to_s.empty?
+      end
+
+      def authenticated?
+        !password? || Rack::Utils.secure_compare(password_mark, session[:auth].to_s)
+      end
+
+      # Vai no cookie no lugar da senha; muda quando a senha muda.
+      def password_mark
+        OpenSSL::HMAC.hexdigest("SHA256", settings.session_secret, settings.password.to_s)
+      end
+
       def csrf_token
         session[:csrf] ||= SecureRandom.hex(32)
       end
     end
 
     before do
-      protect_with_password
       check_csrf if request.post?
+      redirect to("/login") unless request.path_info == "/login" || authenticated?
+    end
+
+    get "/login" do
+      redirect to("/") if authenticated?
+      erb :login
+    end
+
+    post "/login" do
+      if settings.attempts.blocked?
+        login_error(429, "Muitas tentativas. Espere um minuto.")
+      elsif Rack::Utils.secure_compare(settings.password.to_s, params[:password].to_s)
+        session.clear
+        session[:auth] = password_mark
+        redirect to("/")
+      else
+        settings.attempts.fail!
+        login_error(401, "Senha incorreta.")
+      end
+    end
+
+    post "/logout" do
+      session.clear
+      redirect to("/login")
     end
 
     get "/" do
@@ -68,16 +109,10 @@ module Arauto
       redirect to("/")
     end
 
-    # Sem senha definida a página fica aberta, o que só serve para uso local.
-    def protect_with_password
-      password = settings.password.to_s
-      return if password.empty?
-
-      auth = Rack::Auth::Basic::Request.new(request.env)
-      return if auth.provided? && auth.basic? && Rack::Utils.secure_compare(password, auth.credentials.last.to_s)
-
-      headers["WWW-Authenticate"] = 'Basic realm="Arauto"'
-      halt 401, "Senha necessária."
+    def login_error(code, message)
+      status code
+      @error = message
+      erb :login
     end
 
     def check_csrf

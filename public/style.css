@@ -66,3 +66,5 @@ button:disabled { opacity: .5; cursor: default; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; }
 time, #status { color: var(--muted); font-size: .85rem; }
 .error { border: 1px solid var(--accent); border-radius: .4rem; padding: .6rem; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.login { max-width: 22rem; padding-top: 15vh; }
