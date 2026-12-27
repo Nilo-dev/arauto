@@ -23,6 +23,31 @@
   <% end %>
 
   <main>
+    <div class="search">
+      <form method="post" action="go" role="search">
+        <input type="hidden" name="csrf" value="<%= csrf_token %>">
+        <input name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
+        <button>Ir</button>
+      </form>
+      <details>
+        <summary>Buscador</summary>
+        <form method="post" action="search-engine">
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <label>Buscador
+            <select name="engine">
+              <% Arauto::Search::ENGINES.each do |key, (name, _)| %>
+                <option value="<%= key %>"<%= " selected" if search_engine == key %>><%= name %></option>
+              <% end %>
+              <option value="custom"<%= " selected" if search_engine == "custom" %>>Outro</option>
+            </select>
+          </label>
+          <label>Endereço do outro buscador, com %s no lugar do termo
+            <input name="url" value="<%= h(store.setting("search_url")) %>" placeholder="https://exemplo.com/busca?q=%s">
+          </label>
+          <button>Salvar</button>
+        </form>
+      </details>
+    </div>
     <% if usage.enabled? %>
       <section>
         <h2>Cota do Claude</h2>

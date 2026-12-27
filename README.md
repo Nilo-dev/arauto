@@ -6,6 +6,7 @@ Projeto comunitário, em fase inicial e sem garantia de suporte.
 
 ## O que já faz
 
+- Campo para pesquisar ou abrir um endereço, já com o cursor
 - Atalhos configuráveis
 - Colar um texto, guardar no histórico e ouvir
 - Escolha de voz e velocidade, com pausar e parar
@@ -80,6 +81,17 @@ location / {
   proxy_set_header X-Forwarded-Proto $scheme;
 }
 ```
+
+## Usar como página inicial
+
+Defina o endereço do seu Arauto como página inicial do navegador:
+
+- **Chrome e Brave:** Configurações → Na inicialização (ou "Primeiros passos") → Abrir uma página específica.
+- **Firefox:** Configurações → Início → URLs personalizadas.
+
+Ao abrir, o cursor já está no campo do topo. Um endereço abre o site; outro texto vira busca, e começar com `?` força a busca. Troque o buscador em **Buscador**, logo abaixo do campo.
+
+Na nova aba, os navegadores deixam o cursor na própria barra de endereço. No celular, em geral é preciso tocar no campo para abrir o teclado.
 
 ## Vozes
 

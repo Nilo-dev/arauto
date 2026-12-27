@@ -5,6 +5,7 @@ require "sinatra/base"
 require_relative "lib/attempts"
 require_relative "lib/connector"
 require_relative "lib/favicon"
+require_relative "lib/search"
 require_relative "lib/session_secret"
 require_relative "lib/store"
 require_relative "lib/usage"
@@ -38,6 +39,16 @@ module Arauto
 
       def usage
         Usage.new(settings.shared)
+      end
+
+      def search_engine
+        store.setting("search_engine") || Search::DEFAULT
+      end
+
+      def search_template
+        return store.setting("search_url") if search_engine == "custom"
+
+        Search::ENGINES.fetch(search_engine, Search::ENGINES[Search::DEFAULT]).last
       end
 
       def password?
@@ -108,6 +119,27 @@ module Arauto
         session[:error] = "O servidor não respondeu. Veja: journalctl -u arauto-usage.service" unless usage.refresh(settings.usage_wait)
       rescue SystemCallError
         session[:error] = "Sem permissão para pedir a leitura. Rode o install-usage.sh de novo."
+      end
+      redirect to("/")
+    end
+
+    # POST para o termo não ficar em URL nem em log de acesso.
+    post "/go" do
+      text = params[:q].to_s
+      redirect to("/") if text.strip.empty?
+      redirect Search.destination(text, search_template), 303
+    end
+
+    post "/search-engine" do
+      engine = params[:engine].to_s
+      url = params[:url].to_s.strip
+      if Search::ENGINES.key?(engine)
+        store.save_setting("search_engine", engine)
+      elsif engine == "custom" && Search.valid_template?(url)
+        store.save_setting("search_url", url)
+        store.save_setting("search_engine", engine)
+      else
+        session[:error] = "Informe um endereço http ou https com %s no lugar do termo."
       end
       redirect to("/")
     end
