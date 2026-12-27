@@ -26,6 +26,7 @@ Não exponha a porta do Arauto direto na internet: para usar fora de casa, [conf
 
 ## Documentação
 
+- [Site da documentação, com busca](https://nilo-dev.github.io/arauto/)
 - [Índice completo](docs/README.md)
 - [Solução de problemas](docs/troubleshooting/README.md)
 - [Como contribuir](CONTRIBUTING.md)

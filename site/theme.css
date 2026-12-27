@@ -1,0 +1,52 @@
+/* Cores Ember, Violet e Obsidian, as mesmas de public/style.css. */
+@font-face {
+  font-family: Inter;
+  src: url("./src/assets/gerado/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --sl-font: Inter;
+  --sl-color-accent-low: #302654;
+  --sl-color-accent: #6650c9;
+  --sl-color-accent-high: #c4baff;
+  --sl-color-white: #f5f3ff;
+  --sl-color-gray-1: #e6e4f2;
+  --sl-color-gray-2: #b5b5ca;
+  --sl-color-gray-3: #8b8ca2;
+  --sl-color-gray-4: #54566a;
+  --sl-color-gray-5: #343647;
+  --sl-color-gray-6: #1f212c;
+  --sl-color-black: #10121e;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #ded7f8;
+  --sl-color-accent: #5a43c0;
+  --sl-color-accent-high: #33247d;
+  --sl-color-white: #181627;
+  --sl-color-gray-1: #232137;
+  --sl-color-gray-2: #3f3d52;
+  --sl-color-gray-3: #5b596e;
+  --sl-color-gray-4: #8b89a0;
+  --sl-color-gray-5: #c9c7da;
+  --sl-color-gray-6: #eeedf7;
+  --sl-color-gray-7: #f7f6fb;
+  --sl-color-black: #ffffff;
+}
+/* Vidro só na página inicial; os artigos ficam em superfície sólida. */
+:root[data-has-hero] body {
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(255, 152, 92, .22) 0, transparent 45%),
+    radial-gradient(ellipse at 10% 100%, rgba(150, 130, 255, .28) 0, transparent 50%),
+    var(--sl-color-black) fixed;
+}
+:root[data-has-hero] :is(.header, .content-panel) { background: transparent; }
+:root[data-has-hero] .hero {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+.captura { width: 100%; height: auto; border: 1px solid var(--sl-color-gray-5); border-radius: 12px; }

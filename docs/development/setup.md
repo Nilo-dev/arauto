@@ -19,3 +19,16 @@ Os testes passam e a página responde em `http://localhost:9292`.
 ## Próximo passo
 
 [Como contribuir](../../CONTRIBUTING.md).
+
+## Site da documentação
+
+O site é gerado a partir de `docs/`; edite só os arquivos de lá. Com Node 22.12 ou mais novo:
+
+```bash
+cd site
+npm ci
+npm run build    # monta e confere os links
+npm run preview  # http://localhost:4321/arauto/
+```
+
+A publicação no GitHub Pages acontece quando a mudança chega à `main`.
