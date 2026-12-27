@@ -1,7 +1,7 @@
 # Critérios de docs/specs/003-vozes.md
 RSpec.describe "Ajuda sobre vozes" do
   def read(path)
-    File.read(File.expand_path("../#{path}", __dir__))
+    File.read(File.expand_path("../#{path}", __dir__), encoding: "UTF-8")
   end
 
   it "traz o aviso escondido, com link para o README" do
