@@ -1,6 +1,6 @@
 # 020 — Retorno das operações
 
-Status: **aguardando aprovação**. Nada implementado. Depende de 019.
+Status: **aprovado** em 27/12/2026. Depende de 019.
 
 ## Auditoria
 

@@ -1,6 +1,6 @@
 # 018 — Movimento
 
-Status: **aguardando aprovação**. Nada implementado. Depende de 017 (testes de navegador).
+Status: **aprovado** em 27/12/2026. Depende de 017 (testes de navegador).
 
 ## Auditoria
 

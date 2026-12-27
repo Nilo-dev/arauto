@@ -1,6 +1,6 @@
 # 017 — Transição de wallpaper
 
-Status: **aguardando aprovação**. Nada implementado. Primeira da sequência 017–020.
+Status: **aprovado** em 27/12/2026. Primeira da sequência 017–020.
 
 ## Auditoria
 

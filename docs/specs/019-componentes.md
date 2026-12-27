@@ -1,6 +1,6 @@
 # 019 — Componentes
 
-Status: **aguardando aprovação**. Nada implementado. Depende de 018.
+Status: **aprovado** em 27/12/2026. Depende de 018.
 
 ## Auditoria
 
