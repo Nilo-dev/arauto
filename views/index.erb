@@ -31,6 +31,9 @@
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
     <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+    <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></symbol>
+    <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /><path d="M21 4v16" /></symbol>
   </svg>
 
   <div class="shell">
@@ -397,10 +400,20 @@
 
   <p id="status" role="status"></p>
   <div id="toasts" aria-live="polite"></div>
-  <div class="player row" id="player" hidden>
-    <div class="grow"><small>Narração</small><h3 id="playing"></h3></div>
-    <button type="button" id="pause">Pausar</button>
-    <button type="button" id="stop">Parar</button>
+  <div class="player" id="player" role="region" aria-label="Narração" hidden>
+    <div class="row">
+      <div class="grow" id="now"><small id="state">Lendo</small><h3 id="playing"></h3></div>
+      <button type="button" class="icon-button" id="expand" aria-expanded="false" aria-controls="player-more" aria-label="Mais controles"><svg aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+      <button type="button" id="pause">Pausar</button>
+      <button type="button" id="stop">Parar</button>
+    </div>
+    <div class="row" id="player-more">
+      <button type="button" class="icon-button" id="prev" aria-label="Trecho anterior"><svg aria-hidden="true"><use href="#i-skip-back"/></svg></button>
+      <button type="button" class="icon-button" id="next" aria-label="Próximo trecho"><svg aria-hidden="true"><use href="#i-skip-forward"/></svg></button>
+      <div class="grow"><small id="position"></small><progress id="chunks" max="1" value="0" aria-label="Progresso da leitura"></progress></div>
+      <select id="player-rate" aria-label="Velocidade"></select>
+      <button type="button" id="show-text">Ver texto</button>
+    </div>
   </div>
   <dialog id="confirm" aria-labelledby="confirm-text">
     <form method="dialog">

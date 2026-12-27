@@ -24,3 +24,14 @@ Se mesmo assim não houver vozes, teste outro navegador.
 - A qualidade varia entre aparelhos.
 - No celular, a leitura pode parar com a tela apagada.
 - Algumas vozes enviam o texto a um serviço do fabricante. Veja [privacidade](../reference/privacy.md).
+
+## Controles durante a leitura
+
+A barra no pé da tela aparece enquanto há leitura:
+
+- **Pausar** e **Continuar:** ao continuar, o trecho atual é lido de novo desde o começo.
+- **Trecho anterior** e **Próximo trecho:** o texto é lido em pedaços curtos, e a barra mostra em qual está.
+- **Velocidade:** vale a partir do próximo trecho.
+- **Ver texto:** abre a narração no Histórico.
+
+No celular, toque na seta ou no título para ver todos os controles. A voz do navegador não informa a duração, por isso não há tempo restante. Com a tela apagada, a leitura pode parar, dependendo do aparelho.
