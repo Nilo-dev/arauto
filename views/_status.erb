@@ -1,0 +1,4 @@
+<%# Estado de uma integração: ícone e texto, nunca só a cor. %>
+<% icon = { "connected" => "circle-check", "disconnected" => "circle-dashed", "loading" => "loader-circle", "error" => "circle-alert" }.fetch(state) %>
+<% tag = href ? "a" : "span" %>
+<<%= tag %> class="status" data-state="<%= state %>" data-provider="<%= provider %>"<%= %( href="#{href}") if href %>><svg class="icon" aria-hidden="true"><use href="#i-<%= icon %>"/></svg><%= h(label) %></<%= tag %>>

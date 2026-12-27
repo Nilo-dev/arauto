@@ -110,7 +110,8 @@
     if (form.dataset.confirm && !confirm(form.dataset.confirm)) return event.preventDefault();
     if (form.dataset.busy) {
       const button = form.querySelector("button");
-      button.textContent = form.dataset.busy;
+      button.innerHTML = '<svg class="icon spin" aria-hidden="true"><use href="#i-loader-circle"/></svg>';
+      button.append(form.dataset.busy);
       button.disabled = true;
     }
     if (form.hasAttribute("data-async")) {
@@ -150,6 +151,9 @@
     const body = document.body;
     if (chosen) {
       const { desktop, mobile, desktopPosition, mobilePosition } = chosen.dataset;
+      if (body.dataset.wallpaper !== chosen.value && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        body.querySelector(".wallpaper").animate?.([{ opacity: 0.35 }, { opacity: 1 }], 250);
+      }
       body.dataset.wallpaper = chosen.value;
       body.toggleAttribute("data-photo", Boolean(desktop));
       wallStyle.textContent = desktop

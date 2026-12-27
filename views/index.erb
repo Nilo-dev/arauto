@@ -10,20 +10,29 @@
 </head>
 <%= erb :_backdrop, locals: { klass: nil } %>
   <% connected = password? && store.connected?(password_mark) %>
-  <% areas = [["inicio", "Início"], ["narrar", "Narrar"], ["historico", "Histórico"], ["ajustes", "Ajustes"]] %>
+  <% areas = [["inicio", "Início", "house"], ["narrar", "Narrar", "audio-lines"], ["historico", "Histórico", "history"], ["ajustes", "Ajustes", "settings"]] %>
   <svg hidden xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></symbol>
-    <symbol id="i-narrar" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
-    <symbol id="i-historico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></symbol>
-    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
+    <!-- Ícones Lucide, licença em public/lucide-LICENSE.txt -->
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+    <symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" /><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" /><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" /><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></symbol>
+    <symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+    <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
   </svg>
 
   <div class="shell">
     <aside>
       <a class="brand" href="#inicio"><img src="logo.svg" alt="" width="38" height="38">Arauto</a>
       <nav aria-label="Áreas">
-        <% areas.each do |id, label| %>
-          <a data-nav href="#<%= id %>"><svg aria-hidden="true"><use href="#i-<%= id %>"/></svg><span><%= label %></span></a>
+        <% areas.each do |id, label, icon| %>
+          <a data-nav href="#<%= id %>"><svg aria-hidden="true"><use href="#i-<%= icon %>"/></svg><span><%= label %></span></a>
         <% end %>
       </nav>
       <small class="bottom">Arauto · Open source</small>
@@ -33,7 +42,7 @@
       <header>
         <a class="brand mobile" href="#inicio"><img src="logo.svg" alt="" width="28" height="28">Arauto</a>
         <small>Seu espaço de trabalho</small>
-        <a class="button icon-button" href="#ajustes" aria-label="Ajustes"><svg aria-hidden="true"><use href="#i-ajustes"/></svg></a>
+        <a class="button icon-button" href="#ajustes" aria-label="Ajustes"><svg aria-hidden="true"><use href="#i-settings"/></svg></a>
       </header>
 
       <p class="error" id="error" role="alert"<%= " hidden" unless @error %>><%= h(@error) %></p>
@@ -46,8 +55,9 @@
 
         <form class="search" method="post" action="go" role="search">
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
-          <button class="primary">Ir</button>
+          <button class="go" aria-label="Pesquisar"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
         </form>
 
         <div class="grid">
@@ -55,9 +65,9 @@
             <div class="row">
               <h2>Claude</h2>
               <% if connected %>
-                <span class="status on">● Conectado</span>
+                <%= erb :_status, locals: { state: "connected", provider: "claude", label: "Conectado", href: nil } %>
               <% else %>
-                <a class="status" href="#ajustes">○ Não conectado</a>
+                <%= erb :_status, locals: { state: "disconnected", provider: "claude", label: "Não conectado", href: "#ajustes" } %>
               <% end %>
             </div>
             <% if usage.enabled? %>
@@ -70,7 +80,7 @@
                 </div>
               <% end %>
               <% if usage.failed? %>
-                <p class="error">A última leitura falhou. Confira o login do Claude Code no servidor.</p>
+                <p class="error"><%= erb :_status, locals: { state: "error", provider: "claude", label: "A última leitura falhou", href: nil } %> Confira o login do Claude Code no servidor.</p>
               <% elsif usage.read_at && Time.now - usage.read_at > Arauto::App::STALE_AFTER %>
                 <p class="error">Leitura antiga. Confira o arauto-usage.timer no servidor.</p>
               <% end %>
@@ -89,10 +99,10 @@
           </article>
 
           <article class="glass narrate">
-            <svg class="wave" aria-hidden="true"><use href="#i-narrar"/></svg>
+            <svg class="wave" aria-hidden="true"><use href="#i-audio-lines"/></svg>
             <h2>Narrar um texto</h2>
             <p>Ouça respostas enquanto continua trabalhando.</p>
-            <a class="button primary" href="#narrar" data-focus="text">▶ Abrir narrador</a>
+            <a class="button primary" href="#narrar" data-focus="text"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Abrir narrador</a>
           </article>
         </div>
 
@@ -101,13 +111,13 @@
           <ul class="apps">
             <% @links.each do |link| %>
               <li>
-                <a class="app" href="<%= h(link["url"]) %>" rel="noreferrer">
+                <a class="app" href="<%= h(link["url"]) %>" rel="noreferrer" title="<%= h(link["title"]) %>">
                   <span class="tile"><span aria-hidden="true"><%= h(initials(link["title"])) %></span><img src="links/<%= h(link["id"]) %>/icon" alt="" width="32" height="32"></span>
                   <span class="name"><%= h(link["title"]) %></span>
                 </a>
               </li>
             <% end %>
-            <li><a class="app" href="#ajustes" data-focus="new-link"><span class="tile" aria-hidden="true">+</span><span class="name">Adicionar</span></a></li>
+            <li><a class="app" href="#ajustes" data-focus="new-link"><span class="tile" aria-hidden="true"><svg class="plus"><use href="#i-plus"/></svg></span><span class="name">Adicionar</span></a></li>
           </ul>
         </div>
 
@@ -120,7 +130,7 @@
             <% @narrations.first(2).each do |item| %>
               <div class="entry row">
                 <div class="grow"><h3><%= h(item["title"]) %></h3><time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time></div>
-                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>">▶ Ouvir</button>
+                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Ouvir</button>
               </div>
             <% end %>
           </div>
@@ -137,7 +147,7 @@
           <label>Título (opcional) <input name="title" maxlength="200" placeholder="Dê um nome à narração"></label>
           <label>Texto <textarea id="text" name="text" rows="10" required maxlength="100000" placeholder="Cole uma resposta ou escreva aqui…"></textarea></label>
           <div class="actions">
-            <button type="button" class="primary" id="listen-now" hidden>▶ Ouvir agora</button>
+            <button type="button" class="primary" id="listen-now" hidden><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Ouvir agora</button>
             <button>Salvar no histórico</button>
           </div>
         </form>
@@ -159,7 +169,7 @@
             <article class="entry" data-id="<%= h(item["id"]) %>">
               <div class="row">
                 <div class="grow"><h3><%= h(item["title"]) %></h3><time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time></div>
-                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>">▶ Ouvir</button>
+                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Ouvir</button>
               </div>
               <details>
                 <summary>Ver texto</summary>
@@ -185,7 +195,7 @@
           <% if !password? %>
             <p>Para conectar o Claude, defina uma senha em <code>ARAUTO_PASSWORD</code>.</p>
           <% elsif connected %>
-            <h3 class="status on">● Claude conectado</h3>
+            <h3><%= erb :_status, locals: { state: "connected", provider: "claude", label: "Claude conectado", href: nil } %></h3>
             <form method="post" action="oauth/disconnect" data-confirm="Desconectar o Claude?">
               <input type="hidden" name="csrf" value="<%= csrf_token %>">
               <button class="danger">Desconectar o Claude</button>
