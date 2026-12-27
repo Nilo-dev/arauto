@@ -49,12 +49,14 @@ RSpec.describe "Guia do conector" do
     expect(CGI.unescapeHTML(last_response.body)).not_to include("arauto.exemplo.com/mcp")
   end
 
-  it "tem no README o passo a passo e os problemas conhecidos" do
-    readme = File.read(File.expand_path("../README.md", __dir__), encoding: "UTF-8")
-    expect(readme).to include(
-      "## Conectar o Claude", "claude mcp add --transport http", "Registro automático (DCR)",
-      "## Acesso pela internet (HTTPS)", "X-Forwarded-Proto",
-      "## Solução de problemas", "160.79.104.0/21", "Bot Fight Mode", "403", "Bad Gateway", "/mcp/"
-    )
+  it "tem na documentação o passo a passo e os problemas conhecidos" do
+    docs = lambda do |path|
+      File.read(File.expand_path("../docs/#{path}.md", __dir__), encoding: "UTF-8")
+    end
+    expect(docs.("integrations/claude/connector")).to include("Registro automático (DCR)")
+    expect(docs.("integrations/claude/claude-code")).to include("claude mcp add --transport http")
+    expect(docs.("administration/remote-access")).to include("X-Forwarded-Proto", "Bad Gateway")
+    expect(docs.("troubleshooting/claude")).to include("160.79.104.0/21", "Bot Fight Mode", "403", "/mcp/")
+    expect(docs.("troubleshooting/connection")).to include("Bad Gateway")
   end
 end

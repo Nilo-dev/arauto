@@ -1,0 +1,19 @@
+# Mudar o plano de fundo
+
+## Passos
+
+1. Abra **Ajustes → Plano de fundo**.
+2. Escolha uma paisagem (Ember Dunes, Forest, Alpine Lake, Coastline, Glacier, Ice Lake, Aurora, Silver Flow, Meadow ou Tropical), o fundo Resonance ou o Sólido.
+3. Ajuste **Escurecimento**, **Desfoque** e **Opacidade do vidro**.
+
+## Resultado esperado
+
+A mudança aparece na hora e vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome.
+
+## Aparelho lento
+
+Desmarque **Efeitos de vidro**.
+
+## Licença das imagens
+
+As paisagens são [CC0 1.0](../../public/wallpapers/LICENSE.md).

@@ -1,6 +1,6 @@
 # 012 — Documentação
 
-Status: **aguardando aprovação**. Nada implementado. Depende da 011 (capturas e guia de aparência).
+Status: aprovada em 27/12/2026. O site (etapa 3) fica para outro PR.
 
 ## Objetivo
 
