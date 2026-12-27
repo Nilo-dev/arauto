@@ -3,3 +3,5 @@ data/
 .bundle/
 vendor/
 Gemfile.lock
+.deployed
+.update.lock

@@ -47,6 +47,23 @@ docker compose up -d --build
 
 Para acessar pela internet, coloque um proxy ou túnel com HTTPS na frente. Em HTTP a senha trafega sem criptografia: use só em uma rede em que você confia e nunca exponha a porta direto na internet.
 
+## Atualização
+
+Manual:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+Automática (opcional, Linux com systemd): o servidor passa a conferir a `main` a cada 2 minutos.
+
+```sh
+sudo ./scripts/install-auto-update.sh
+```
+
+Seu usuário precisa usar o Docker sem `sudo`. Com isso ligado, quem faz merge na `main` executa código no seu servidor. Para desligar: `sudo systemctl disable --now arauto-update.timer`.
+
 ## Desenvolvimento
 
 ```sh
