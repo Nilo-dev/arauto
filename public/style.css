@@ -22,7 +22,6 @@
   --bar: rgba(25, 26, 42, .93);
   --glass: #10121e;
   --glass-rgb: 16, 18, 30;
-  --plate: rgba(16, 18, 30, .55);
   --glow-a: #49304c;
   --glow-b: #302654;
 }
@@ -154,6 +153,7 @@ form.glass, div.glass, #history-list { margin-bottom: 1rem; }
 .grow { flex: 1; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .625rem; }
 .block { margin-top: 2.25rem; }
+.block.glass { margin-bottom: 0; }
 .block > .row { margin-bottom: 1rem; }
 .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; margin-top: 1.25rem; }
 .search { display: flex; gap: .5rem; margin-top: 1.5rem; }
@@ -252,11 +252,13 @@ body[data-wallpaper="resonance"] {
 }
 .wallpaper { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; }
 body:not([data-photo]) .wallpaper { display: none; }
-.wallpaper::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--dim, .25)); }
+.wallpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--scrim) 0, var(--scrim) 220px, transparent 62%), rgba(0, 0, 0, var(--dim, .25)); }
 
 /* Sobre paisagem, o destaque fica mais claro para se ler no vidro. */
 body[data-photo] {
   --accent: #c4baff;
+  --scrim: rgba(0, 0, 0, .42);
+  --halo: 0 1px 2px rgb(0 0 0 / .35), 0 2px 6px rgb(0 0 0 / .15);
 }
 
 /* No tema claro, sobre paisagem, as cores escurecem para manter o contraste. */
@@ -267,6 +269,8 @@ body[data-photo] {
   --danger: #74120d;
   --orange: #8a3d0c;
   --control: #4f4c63;
+  --scrim: rgba(255, 255, 255, .65);
+  --halo: 0 1px 3px rgb(255 255 255 / .2);
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] body[data-photo] {
@@ -276,6 +280,8 @@ body[data-photo] {
     --danger: #74120d;
     --orange: #8a3d0c;
     --control: #4f4c63;
+    --scrim: rgba(255, 255, 255, .65);
+    --halo: 0 1px 3px rgb(255 255 255 / .2);
   }
 }
 
@@ -290,16 +296,13 @@ body[data-photo] {
 }
 .narrate { background: radial-gradient(ellipse at 100% 0%, rgba(150, 130, 255, .2), transparent 75%), rgba(var(--glass-rgb), var(--alpha)); }
 
-/* Texto solto sobre a imagem: claro, com um sombreado só atrás dele. */
-.hero, header small, .brand.mobile, .block > .row h2, .app .name, #no-match { width: fit-content; max-width: 100%; }
-body[data-photo] :is(.hero, header small, .brand.mobile, .block > .row h2, .app .name, #no-match, .login .brand) {
-  color: #f5f3ff;
-  background: var(--plate);
-  box-shadow: 0 0 12px 8px var(--plate);
-  border-radius: 12px;
-}
-body[data-photo] .hero :is(h1, p) { color: #f5f3ff; }
-body[data-photo] .hero p { margin-bottom: 0; }
+/* Texto solto sobre a imagem: o contraste vem do scrim; a sombra só ajuda. */
+.hero, header small, .brand.mobile, #no-match { width: fit-content; max-width: 100%; }
+body[data-photo] :is(.hero, header small, .brand.mobile, .login .brand) { color: var(--text); text-shadow: var(--halo); }
+body[data-photo] .hero p { color: var(--text); margin-bottom: 0; }
+body[data-photo] :is(.error, #no-match) { background: rgba(var(--glass-rgb), var(--alpha)); }
+body[data-photo] #no-match { padding: .5rem .75rem; border-radius: 12px; }
+::placeholder { color: var(--muted); opacity: 1; }
 .login .brand { width: fit-content; margin-inline: auto; }
 
 .choices { border: 0; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .75rem; }

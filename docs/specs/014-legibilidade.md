@@ -1,6 +1,6 @@
 # 014 — Legibilidade sobre o wallpaper
 
-Status: **aguardando aprovação**. Nada implementado. Depois da 013.
+Status: aprovada em 27/12/2026.
 
 ## Problema
 

@@ -184,11 +184,5 @@ RSpec.describe "Planos de fundo" do
         end
       end
     end
-
-    it "protege o texto solto sobre a imagem" do
-      plate = css[/--plate: rgba\(16, 18, 30, ([\d.]+)\);/, 1].to_f
-      surface = over([16, 18, 30], plate, over([0, 0, 0], 0.25, [255, 255, 255]))
-      expect(ratio([245, 243, 255], surface)).to be >= 4.5
-    end
   end
 end

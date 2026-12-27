@@ -96,7 +96,7 @@
           </article>
         </div>
 
-        <div class="block">
+        <div class="block glass">
           <div class="row"><h2>Atalhos</h2><a class="button" href="#ajustes" data-focus="new-link">Editar</a></div>
           <ul class="apps">
             <% @links.each do |link| %>
@@ -111,9 +111,9 @@
           </ul>
         </div>
 
-        <div class="block">
+        <div class="block glass">
           <div class="row"><h2>Recentes</h2><a class="button" href="#historico">Ver histórico</a></div>
-          <div class="glass" id="recent-list">
+          <div id="recent-list">
             <% if @narrations.empty? %>
               <p>Nada por aqui ainda.</p>
             <% end %>
