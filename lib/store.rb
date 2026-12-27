@@ -31,6 +31,15 @@ module Arauto
       insert("INSERT INTO links (title, url) VALUES (?, ?)", [title[0, MAX_TITLE], url])
     end
 
+    def update_link(id, title, url)
+      url = clean_url(url)
+      title = title.to_s.strip
+      title = URI.parse(url).host if title.empty?
+      # Endereço novo pede ícone novo.
+      query("DELETE FROM icons WHERE link_id = ?", [id.to_i]) if link(id)&.fetch("url") != url
+      query("UPDATE links SET title = ?, url = ? WHERE id = ?", [title[0, MAX_TITLE], url, id.to_i])
+    end
+
     def link(id)
       query("SELECT id, title, url FROM links WHERE id = ?", [id.to_i]).first
     end

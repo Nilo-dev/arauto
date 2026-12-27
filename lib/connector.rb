@@ -116,7 +116,7 @@ module Arauto
 
       app.post "/oauth/disconnect" do
         store.delete_grants
-        redirect to("/")
+        redirect to("/#ajustes")
       end
 
       app.post "/mcp" do

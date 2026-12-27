@@ -1,37 +1,264 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="<%= h(theme) %>">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%= erb :_head, locals: { base: "" } %>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <title>Arauto</title>
-  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
   <script src="player.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Arauto</h1>
-    <% if password? %>
-      <form method="post" action="logout">
-        <input type="hidden" name="csrf" value="<%= csrf_token %>">
-        <button>Sair</button>
-      </form>
-    <% end %>
-  </header>
+  <% connected = password? && store.connected?(password_mark) %>
+  <% areas = [["inicio", "Início"], ["narrar", "Narrar"], ["historico", "Histórico"], ["ajustes", "Ajustes"]] %>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></symbol>
+    <symbol id="i-narrar" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
+    <symbol id="i-historico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></symbol>
+  </svg>
 
-  <% if @error %>
-    <p class="error" role="alert"><%= h(@error) %></p>
-  <% end %>
+  <div class="shell">
+    <aside>
+      <a class="brand" href="#inicio"><img src="logo.svg" alt="" width="38" height="38">Arauto</a>
+      <nav aria-label="Áreas">
+        <% areas.each do |id, label| %>
+          <a data-nav href="#<%= id %>"><svg aria-hidden="true"><use href="#i-<%= id %>"/></svg><span><%= label %></span></a>
+        <% end %>
+      </nav>
+      <small class="bottom">Arauto · Open source</small>
+    </aside>
 
-  <main>
-    <div class="search">
-      <form method="post" action="go" role="search">
-        <input type="hidden" name="csrf" value="<%= csrf_token %>">
-        <input name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
-        <button>Ir</button>
-      </form>
-      <details>
-        <summary>Buscador</summary>
-        <form method="post" action="search-engine">
+    <main>
+      <header>
+        <a class="brand mobile" href="#inicio"><img src="logo.svg" alt="" width="28" height="28">Arauto</a>
+        <small>Seu espaço de trabalho</small>
+        <a class="button icon-button" href="#ajustes" aria-label="Ajustes"><svg aria-hidden="true"><use href="#i-ajustes"/></svg></a>
+      </header>
+
+      <p class="error" id="error" role="alert"<%= " hidden" unless @error %>><%= h(@error) %></p>
+
+      <section class="page" id="inicio">
+        <h1 tabindex="-1" id="greeting" data-name="<%= h(display_name) %>">Olá<%= ", #{h(display_name)}" unless display_name.empty? %>.</h1>
+        <p>Tudo o que você precisa para continuar criando.</p>
+
+        <form class="search" method="post" action="go" role="search">
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <input name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Pesquisar ou digitar endereço" placeholder="Pesquisar ou digitar endereço">
+          <button class="primary">Ir</button>
+        </form>
+
+        <div class="grid">
+          <article class="glass" id="quota">
+            <div class="row">
+              <h2>Claude</h2>
+              <% if connected %>
+                <span class="status on">● Conectado</span>
+              <% else %>
+                <a class="status" href="#ajustes">○ Não conectado</a>
+              <% end %>
+            </div>
+            <% if usage.enabled? %>
+              <h3 class="eyebrow">Cota do Claude</h3>
+              <% usage.windows.each do |window| %>
+                <div class="meter">
+                  <div class="row"><span><%= h(window.label) %></span> <strong><%= h(window.percent) %>%</strong></div>
+                  <progress max="100" value="<%= h(window.percent) %>" aria-label="<%= h(window.label) %>"></progress>
+                  <% if window.resets %><small>renova <%= h(window.resets) %></small><% end %>
+                </div>
+              <% end %>
+              <% if usage.failed? %>
+                <p class="error">A última leitura falhou. Confira o login do Claude Code no servidor.</p>
+              <% elsif usage.read_at && Time.now - usage.read_at > Arauto::App::STALE_AFTER %>
+                <p class="error">Leitura antiga. Confira o arauto-usage.timer no servidor.</p>
+              <% end %>
+              <form method="post" action="usage/refresh" class="row" data-busy="Atualizando…">
+                <input type="hidden" name="csrf" value="<%= csrf_token %>">
+                <% if usage.read_at %>
+                  <small>lido em <time datetime="<%= usage.read_at.utc.strftime("%Y-%m-%dT%H:%M:%SZ") %>"><%= usage.read_at.utc.strftime("%d/%m %H:%M UTC") %></time></small>
+                <% else %>
+                  <small>Nenhuma leitura ainda.</small>
+                <% end %>
+                <button>Atualizar</button>
+              </form>
+            <% else %>
+              <p>Para ver o uso aqui, ative a leitura no servidor. <a class="link" href="https://github.com/Nilo-dev/arauto#cota-do-claude">Como ativar</a></p>
+            <% end %>
+          </article>
+
+          <article class="glass narrate">
+            <svg class="wave" aria-hidden="true"><use href="#i-narrar"/></svg>
+            <h2>Narrar um texto</h2>
+            <p>Ouça respostas enquanto continua trabalhando.</p>
+            <a class="button primary" href="#narrar" data-focus="text">▶ Abrir narrador</a>
+          </article>
+        </div>
+
+        <div class="block">
+          <div class="row"><h2>Atalhos</h2><a class="button" href="#ajustes" data-focus="new-link">Editar</a></div>
+          <ul class="apps">
+            <% @links.each do |link| %>
+              <li>
+                <a class="app" href="<%= h(link["url"]) %>" rel="noreferrer">
+                  <span class="tile"><span aria-hidden="true"><%= h(initials(link["title"])) %></span><img src="links/<%= h(link["id"]) %>/icon" alt="" width="32" height="32"></span>
+                  <span class="name"><%= h(link["title"]) %></span>
+                </a>
+              </li>
+            <% end %>
+            <li><a class="app" href="#ajustes" data-focus="new-link"><span class="tile" aria-hidden="true">+</span><span class="name">Adicionar</span></a></li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="row"><h2>Recentes</h2><a class="button" href="#historico">Ver histórico</a></div>
+          <div class="glass" id="recent-list">
+            <% if @narrations.empty? %>
+              <p>Nada por aqui ainda.</p>
+            <% end %>
+            <% @narrations.first(2).each do |item| %>
+              <div class="entry row">
+                <div class="grow"><h3><%= h(item["title"]) %></h3><time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time></div>
+                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>">▶ Ouvir</button>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </section><!-- /inicio -->
+
+      <section class="page" id="narrar">
+        <h1 tabindex="-1">Narrar</h1>
+        <p>Transforme texto em voz.</p>
+        <form class="glass" id="narration-form" method="post" action="narrations" data-async>
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <label>Título (opcional) <input name="title" maxlength="200" placeholder="Dê um nome à narração"></label>
+          <label>Texto <textarea id="text" name="text" rows="10" required maxlength="100000" placeholder="Cole uma resposta ou escreva aqui…"></textarea></label>
+          <div class="actions">
+            <button type="button" class="primary" id="listen-now" hidden>▶ Ouvir agora</button>
+            <button>Salvar no histórico</button>
+          </div>
+        </form>
+        <p id="no-voices" class="error" hidden>Nenhuma voz encontrada. As vozes vêm do seu aparelho e navegador, não do Arauto. Você ainda pode escrever e salvar. <a class="link" href="https://github.com/Nilo-dev/arauto#vozes">Veja como resolver</a>.</p>
+      </section><!-- /narrar -->
+
+      <section class="page" id="historico">
+        <h1 tabindex="-1">Histórico</h1>
+        <p>Suas narrações em um só lugar.</p>
+        <input type="search" id="history-search" placeholder="Buscar narrações" aria-label="Buscar narrações">
+        <p id="no-match" role="status" hidden>Nenhuma narração encontrada para essa busca.</p>
+        <div class="glass" id="history-list">
+          <% if @narrations.empty? %>
+            <p>Nada por aqui ainda. Narre um texto ou envie um pelo Claude.</p>
+          <% end %>
+          <% @narrations.each do |item| %>
+            <article class="entry" data-id="<%= h(item["id"]) %>">
+              <div class="row">
+                <div class="grow"><h3><%= h(item["title"]) %></h3><time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time></div>
+                <button type="button" class="play" data-play="<%= h(item["id"]) %>" aria-label="Ouvir <%= h(item["title"]) %>">▶ Ouvir</button>
+              </div>
+              <details>
+                <summary>Ver texto</summary>
+                <p class="text"><%= h(item["text"]) %></p>
+                <form method="post" action="narrations/<%= h(item["id"]) %>/delete" data-async data-confirm="Apagar do histórico?">
+                  <input type="hidden" name="csrf" value="<%= csrf_token %>">
+                  <button class="danger">Apagar</button>
+                </form>
+              </details>
+            </article>
+          <% end %>
+        </div>
+      </section><!-- /historico -->
+
+      <section class="page" id="ajustes">
+        <h1 tabindex="-1">Ajustes</h1>
+        <p>Personalize seu espaço.</p>
+
+        <div class="glass">
+          <h2>Integrações</h2>
+          <% if !password? %>
+            <p>Para conectar o Claude, defina uma senha em <code>ARAUTO_PASSWORD</code>.</p>
+          <% elsif connected %>
+            <h3 class="status on">● Claude conectado</h3>
+            <form method="post" action="oauth/disconnect" data-confirm="Desconectar o Claude?">
+              <input type="hidden" name="csrf" value="<%= csrf_token %>">
+              <button class="danger">Desconectar o Claude</button>
+            </form>
+          <% else %>
+            <h3>Conectar o Claude</h3>
+            <details>
+              <summary>Como conectar</summary>
+              <p>Endereço do conector:</p>
+              <p><code><%= h("#{request.base_url}/mcp") %></code></p>
+              <% unless request.ssl? %>
+                <p class="error">O claude.ai só conecta por HTTPS. <a class="link" href="https://github.com/Nilo-dev/arauto#acesso-pela-internet-https">Veja como configurar</a>.</p>
+              <% end %>
+              <ol>
+                <li>No claude.ai, abra Personalizar → Conectores e adicione um conector personalizado.</li>
+                <li>Cole o endereço acima, sem barra no final.</li>
+                <li>Em "OAuth client", escolha Registro automático (DCR).</li>
+                <li>Conecte, digite a senha do Arauto se ela for pedida e clique em Autorizar.</li>
+              </ol>
+              <p><a class="link" href="https://github.com/Nilo-dev/arauto#conectar-o-claude">Guia completo e solução de problemas</a></p>
+            </details>
+          <% end %>
+        </div>
+
+        <div class="glass">
+          <h2>Voz e narração</h2>
+          <label>Voz do aparelho <select id="voice"></select></label>
+          <label>Velocidade
+            <select id="rate">
+              <option value="0.75">0,75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1,25×</option>
+              <option value="1.5">1,5×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <small>Voz e velocidade ficam guardadas neste navegador.</small>
+        </div>
+
+        <form class="glass" method="post" action="preferences">
+          <h2>Aparência e saudação</h2>
+          <input type="hidden" name="csrf" value="<%= csrf_token %>">
+          <label>Tema
+            <select name="theme">
+              <% { "dark" => "Escuro", "light" => "Claro", "system" => "Sistema" }.each do |value, label| %>
+                <option value="<%= value %>"<%= " selected" if theme == value %>><%= label %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Seu nome (opcional) <input name="name" maxlength="40" value="<%= h(display_name) %>" autocomplete="given-name"></label>
+          <button>Salvar</button>
+        </form>
+
+        <div class="glass">
+          <h2>Atalhos</h2>
+          <% @links.each do |link| %>
+            <details class="entry">
+              <summary><%= h(link["title"]) %></summary>
+              <form method="post" action="links/<%= h(link["id"]) %>">
+                <input type="hidden" name="csrf" value="<%= csrf_token %>">
+                <label>Nome <input name="title" maxlength="200" value="<%= h(link["title"]) %>"></label>
+                <label>Endereço <input name="url" required value="<%= h(link["url"]) %>"></label>
+                <button>Salvar</button>
+              </form>
+              <form method="post" action="links/<%= h(link["id"]) %>/delete" data-confirm="Remover este atalho?">
+                <input type="hidden" name="csrf" value="<%= csrf_token %>">
+                <button class="danger">Remover <%= h(link["title"]) %></button>
+              </form>
+            </details>
+          <% end %>
+          <form method="post" action="links">
+            <h3>Adicionar atalho</h3>
+            <input type="hidden" name="csrf" value="<%= csrf_token %>">
+            <label>Nome <input id="new-link" name="title" maxlength="200"></label>
+            <label>Endereço <input name="url" required placeholder="exemplo.com"></label>
+            <button>Adicionar</button>
+          </form>
+        </div>
+
+        <form class="glass" method="post" action="search-engine">
+          <h2>Buscador</h2>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <label>Buscador
             <select name="engine">
@@ -46,134 +273,26 @@
           </label>
           <button>Salvar</button>
         </form>
-      </details>
-    </div>
-    <% if usage.enabled? %>
-      <section>
-        <h2>Cota do Claude</h2>
-        <% usage.windows.each do |window| %>
-          <div class="quota">
-            <span><%= h(window.label) %></span> <strong><%= h(window.percent) %>%</strong>
-            <progress max="100" value="<%= h(window.percent) %>" aria-label="<%= h(window.label) %>"></progress>
-            <% if window.resets %><small>renova <%= h(window.resets) %></small><% end %>
-          </div>
-        <% end %>
-        <% if usage.failed? %>
-          <p class="error">A última leitura falhou. Confira o login do Claude Code no servidor.</p>
-        <% end %>
-        <form method="post" action="usage/refresh" class="actions">
-          <input type="hidden" name="csrf" value="<%= csrf_token %>">
-          <button>Atualizar</button>
-          <% if usage.read_at %>
-            <small>lido em <time datetime="<%= usage.read_at.utc.strftime("%Y-%m-%dT%H:%M:%SZ") %>"><%= usage.read_at.utc.strftime("%d/%m %H:%M UTC") %></time></small>
-          <% else %>
-            <small>Nenhuma leitura ainda.</small>
-          <% end %>
-        </form>
-      </section>
-    <% end %>
-    <section>
-      <h2>Atalhos</h2>
-      <ul class="links">
-        <% @links.each do |link| %>
-          <li>
-            <img class="icon" src="links/<%= h(link["id"]) %>/icon" alt="" width="20" height="20">
-            <a href="<%= h(link["url"]) %>" rel="noreferrer"><%= h(link["title"]) %></a>
-            <form method="post" action="links/<%= h(link["id"]) %>/delete" data-confirm="Remover este atalho?">
-              <input type="hidden" name="csrf" value="<%= csrf_token %>">
-              <button class="remove" aria-label="Remover <%= h(link["title"]) %>">×</button>
-            </form>
-          </li>
-        <% end %>
-      </ul>
-      <details>
-        <summary>Adicionar atalho</summary>
-        <form method="post" action="links">
-          <input type="hidden" name="csrf" value="<%= csrf_token %>">
-          <label>Nome <input name="title" maxlength="200"></label>
-          <label>Endereço <input name="url" required placeholder="exemplo.com"></label>
-          <button>Adicionar</button>
-        </form>
-      </details>
-    </section>
 
-    <section>
-      <h2>Narrar um texto</h2>
-      <form method="post" action="narrations">
-        <input type="hidden" name="csrf" value="<%= csrf_token %>">
-        <label>Título (opcional) <input name="title" maxlength="200"></label>
-        <label>Texto <textarea name="text" rows="6" required maxlength="100000"></textarea></label>
-        <button>Salvar no histórico</button>
-      </form>
-    </section>
-
-    <section>
-      <h2>Histórico</h2>
-      <div class="controls">
-        <label>Voz <select id="voice"></select></label>
-        <label>Velocidade
-          <select id="rate">
-            <option value="0.8">0,8×</option>
-            <option value="1" selected>1×</option>
-            <option value="1.25">1,25×</option>
-            <option value="1.5">1,5×</option>
-          </select>
-        </label>
-        <button type="button" id="pause" disabled>Pausar</button>
-        <button type="button" id="stop" disabled>Parar</button>
-      </div>
-      <p id="status" role="status"></p>
-      <p id="no-voices" hidden>Nenhuma voz encontrada. As vozes vêm do seu aparelho e navegador, não do Arauto. <a href="https://github.com/Nilo-dev/arauto#vozes">Veja como resolver</a>.</p>
-      <% if @narrations.empty? %>
-        <p>Nada por aqui ainda. Cole um texto acima.</p>
-      <% end %>
-      <% @narrations.each do |item| %>
-        <article>
-          <h3><%= h(item["title"]) %></h3>
-          <time datetime="<%= h(item["created_at"]) %>"><%= h(item["created_at"]) %></time>
-          <details>
-            <summary>Ver texto</summary>
-            <p class="text"><%= h(item["text"]) %></p>
-          </details>
-          <div class="actions">
-            <button type="button" class="play">Ouvir</button>
-            <form method="post" action="narrations/<%= h(item["id"]) %>/delete" data-confirm="Apagar do histórico?">
+        <div class="glass">
+          <h2>Geral</h2>
+          <p>Defina o endereço do Arauto como página inicial nas configurações do navegador. <a class="link" href="https://github.com/Nilo-dev/arauto#usar-como-página-inicial">Passo a passo</a></p>
+          <% if password? %>
+            <form method="post" action="logout">
               <input type="hidden" name="csrf" value="<%= csrf_token %>">
-              <button class="remove">Apagar</button>
+              <button>Sair</button>
             </form>
-          </div>
-        </article>
-      <% end %>
-    </section>
-    <% if password? && !store.connected?(password_mark) %>
-      <section>
-        <h2>Conectar o Claude</h2>
-        <details>
-          <summary>Como conectar</summary>
-          <p>Endereço do conector:</p>
-          <p><code><%= h("#{request.base_url}/mcp") %></code></p>
-          <% unless request.ssl? %>
-            <p class="error">O claude.ai só conecta por HTTPS. <a href="https://github.com/Nilo-dev/arauto#acesso-pela-internet-https">Veja como configurar</a>.</p>
           <% end %>
-          <ol>
-            <li>No claude.ai, abra Personalizar → Conectores e adicione um conector personalizado.</li>
-            <li>Cole o endereço acima, sem barra no final.</li>
-            <li>Em "OAuth client", escolha Registro automático (DCR).</li>
-            <li>Conecte, digite a senha do Arauto se ela for pedida e clique em Autorizar.</li>
-          </ol>
-          <p><a href="https://github.com/Nilo-dev/arauto#conectar-o-claude">Guia completo e solução de problemas</a></p>
-        </details>
-      </section>
-    <% end %>
-    <% if password? && store.connected?(password_mark) %>
-      <section>
-        <h2>Claude conectado</h2>
-        <form method="post" action="oauth/disconnect" data-confirm="Desconectar o Claude?">
-          <input type="hidden" name="csrf" value="<%= csrf_token %>">
-          <button>Desconectar o Claude</button>
-        </form>
-      </section>
-    <% end %>
-  </main>
+        </div>
+      </section><!-- /ajustes -->
+    </main>
+  </div>
+
+  <p id="status" role="status"></p>
+  <div class="player row" id="player" hidden>
+    <div class="grow"><small>Narração</small><h3 id="playing"></h3></div>
+    <button type="button" id="pause">Pausar</button>
+    <button type="button" id="stop">Parar</button>
+  </div>
 </body>
 </html>

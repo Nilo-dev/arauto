@@ -1,6 +1,6 @@
 # 009 — Interface Resonance
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovado em 27/12/2026, sem PWA.
 
 ## Objetivo
 

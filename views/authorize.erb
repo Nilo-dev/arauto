@@ -1,25 +1,26 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="<%= h(theme) %>">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%= erb :_head, locals: { base: url("/", false) } %>
+  <link rel="icon" type="image/svg+xml" href="<%= url("/logo.svg", false) %>">
   <title>Autorizar acesso · Arauto</title>
-  <link rel="stylesheet" href="<%= url("/style.css", false) %>">
 </head>
 <body class="login">
-  <h1>Arauto</h1>
-  <section>
-    <h2>Autorizar acesso?</h2>
-    <p><strong><%= h(@destination) %></strong> poderá enviar textos para o seu histórico.</p>
-    <p>Autorize só se você acabou de pedir essa conexão.</p>
-    <form method="post" action="<%= url("/oauth/authorize", false) %>" class="actions">
-      <input type="hidden" name="csrf" value="<%= csrf_token %>">
-      <% %i[response_type client_id redirect_uri state code_challenge code_challenge_method].each do |name| %>
-        <% if params[name] %><input type="hidden" name="<%= name %>" value="<%= h(params[name]) %>"><% end %>
-      <% end %>
-      <button name="decision" value="allow">Autorizar</button>
-      <button name="decision" value="deny">Cancelar</button>
-    </form>
-  </section>
+  <main>
+    <h1 class="brand"><img src="<%= url("/logo.svg", false) %>" alt="" width="40" height="40">Arauto</h1>
+    <section class="glass">
+      <h2>Autorizar acesso?</h2>
+      <p><strong><%= h(@destination) %></strong> poderá enviar textos para o seu histórico.</p>
+      <p>Autorize só se você acabou de pedir essa conexão.</p>
+      <form method="post" action="<%= url("/oauth/authorize", false) %>" class="actions">
+        <input type="hidden" name="csrf" value="<%= csrf_token %>">
+        <% %i[response_type client_id redirect_uri state code_challenge code_challenge_method].each do |name| %>
+          <% if params[name] %><input type="hidden" name="<%= name %>" value="<%= h(params[name]) %>"><% end %>
+        <% end %>
+        <button class="primary" name="decision" value="allow">Autorizar</button>
+        <button name="decision" value="deny">Cancelar</button>
+      </form>
+    </section>
+  </main>
 </body>
 </html>
