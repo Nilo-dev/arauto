@@ -464,6 +464,24 @@ dialog .actions { justify-content: flex-end; }
   @starting-style { dialog[open] { opacity: 0; transform: scale(.98); } }
 }
 
+/* Avisos (spec 020): no topo, longe do player e do menu. */
+#toasts { position: fixed; z-index: 20; top: max(.75rem, env(safe-area-inset-top)); left: 50%; translate: -50% 0; width: min(92vw, 26rem); display: grid; gap: .5rem; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: .625rem; padding: .25rem .25rem .25rem .875rem; min-height: var(--control-h); color: var(--text); background: var(--card); border: 1px solid var(--control); border-radius: var(--radius-m); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: .875rem; pointer-events: auto; }
+.toast span { flex: 1; min-width: 0; }
+.toast[data-type="success"] > .icon { color: var(--green); }
+.toast[data-type="info"] > .icon { color: var(--accent); }
+.toast[data-type="warning"] > .icon { color: var(--orange); }
+.toast[data-type="error"] { border-color: var(--danger); }
+.toast[data-type="error"] > .icon { color: var(--danger); }
+.toast .close { width: var(--control-h); flex: none; padding: 0; border: 0; background: transparent; }
+.form-error { width: 100%; }
+small[data-fresh] { color: var(--green); }
+form.row { flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast { transition: opacity var(--motion-normal) var(--ease-enter), transform var(--motion-normal) var(--ease-enter); }
+  @starting-style { .toast { opacity: 0; transform: translateY(-6px); } }
+}
+
 /* Rolagem discreta no computador; no celular e em alto contraste fica a do sistema. */
 @media (pointer: fine) and (forced-colors: none) {
   ::-webkit-scrollbar { width: 8px; height: 8px; }

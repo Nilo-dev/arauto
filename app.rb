@@ -223,6 +223,7 @@ module Arauto
 
     # A busca acontece quando o navegador pede a imagem, sem atrasar a página.
     get "/links/:id/icon" do
+      request.session_options[:skip] = true
       link = store.link(params[:id]) or halt 404
       icon = store.icon(link["id"])
       unless icon
@@ -256,6 +257,11 @@ module Arauto
 
     # Arquivo pedido com versão no endereço pode ficar guardado por muito tempo.
     def static!(*)
+      # O cookie de sessão não pode ser regravado por arquivo estático: a resposta de um
+      # deles, chegando depois de um envio, apagaria a mensagem de erro guardada ali.
+      file = File.expand_path(Rack::Utils.unescape_path(request.path_info).sub(%r{\A/}, ""), settings.public_folder)
+      request.session_options[:skip] = true if File.file?(file)
+
       versioned = request.path_info.match?(/\.(css|js|webp|woff2)\z/) && request.GET["v"] &&
                   File.file?(File.join(settings.public_folder, request.path_info))
       cache_control :public, :immutable, max_age: 31_536_000 if versioned

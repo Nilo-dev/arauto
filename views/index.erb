@@ -28,6 +28,9 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
   </svg>
 
   <div class="shell">
@@ -87,7 +90,7 @@
               <% elsif usage.read_at && Time.now - usage.read_at > Arauto::App::STALE_AFTER %>
                 <p class="error">Leitura antiga. Confira o arauto-usage.timer no servidor.</p>
               <% end %>
-              <form method="post" action="usage/refresh" class="row" data-busy="Atualizando…">
+              <form method="post" action="usage/refresh" class="row" data-async data-done="Cota atualizada." data-busy="Atualizando…">
                 <input type="hidden" name="csrf" value="<%= csrf_token %>">
                 <% if usage.read_at %>
                   <small>lido em <time datetime="<%= usage.read_at.utc.strftime("%Y-%m-%dT%H:%M:%SZ") %>"><%= usage.read_at.utc.strftime("%d/%m %H:%M UTC") %></time></small>
@@ -110,6 +113,7 @@
         </div>
 
         <div class="block glass">
+          <div id="shortcuts">
           <div class="row"><h2>Atalhos</h2><a class="button" href="#ajustes" data-focus="new-link">Editar</a></div>
           <% if @links.empty? %><p class="empty">Nenhum atalho ainda.</p><% end %>
           <ul class="apps">
@@ -123,6 +127,7 @@
             <% end %>
             <li><a class="app" href="#ajustes" data-focus="new-link"><span class="tile" aria-hidden="true"><svg class="plus"><use href="#i-plus"/></svg></span><span class="name">Adicionar</span></a></li>
           </ul>
+          </div>
         </div>
 
         <div class="block glass">
@@ -146,7 +151,7 @@
           <h1 tabindex="-1">Narrar</h1>
           <p>Transforme texto em voz.</p>
         </div>
-        <form class="glass" id="narration-form" method="post" action="narrations" data-async>
+        <form class="glass" id="narration-form" method="post" action="narrations" data-async data-done="Salvo no histórico.">
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <label>Título (opcional) <input name="title" maxlength="200" placeholder="Dê um nome à narração"></label>
           <label>Texto <textarea id="text" name="text" rows="10" required maxlength="100000" placeholder="Cole uma resposta ou escreva aqui…"></textarea></label>
@@ -178,7 +183,7 @@
               <details>
                 <summary>Ver texto</summary>
                 <p class="text"><%= h(item["text"]) %></p>
-                <form method="post" action="narrations/<%= h(item["id"]) %>/delete" data-async data-confirm="Apagar do histórico?">
+                <form method="post" action="narrations/<%= h(item["id"]) %>/delete" data-async data-done="Narração apagada." data-confirm="Apagar do histórico?">
                   <input type="hidden" name="csrf" value="<%= csrf_token %>">
                   <button class="danger">Apagar</button>
                 </form>
@@ -194,19 +199,19 @@
           <p>Personalize seu espaço.</p>
         </div>
 
-        <div class="glass">
+        <div class="glass" id="integrations">
           <h2>Integrações</h2>
           <% if !password? %>
             <p>Para conectar o Claude, defina uma senha em <code>ARAUTO_PASSWORD</code>.</p>
           <% elsif connected %>
             <h3><%= erb :_status, locals: { state: "connected", provider: "claude", label: "Claude conectado", href: nil } %></h3>
-            <form method="post" action="oauth/disconnect" data-confirm="Desconectar o Claude?">
+            <form method="post" action="oauth/disconnect" data-async data-done="Claude desconectado." data-confirm="Desconectar o Claude?">
               <input type="hidden" name="csrf" value="<%= csrf_token %>">
               <button class="danger">Desconectar o Claude</button>
             </form>
           <% else %>
             <h3>Conectar o Claude</h3>
-            <details>
+            <details data-id="guide">
               <summary>Como conectar</summary>
               <p>Endereço do conector:</p>
               <p><code><%= h("#{request.base_url}/mcp") %></code></p>
@@ -239,7 +244,7 @@
           <small>Voz e velocidade ficam guardadas neste navegador.</small>
         </div>
 
-        <form class="glass" method="post" action="preferences">
+        <form class="glass" method="post" action="preferences" data-async data-done="Ajustes salvos.">
           <h2>Aparência e saudação</h2>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <fieldset class="segmented">
@@ -289,24 +294,24 @@
           </div>
         </form>
 
-        <div class="glass">
+        <div class="glass" id="links-card">
           <h2>Atalhos</h2>
           <% @links.each do |link| %>
-            <details class="entry">
+            <details class="entry" data-id="link-<%= h(link["id"]) %>">
               <summary><%= h(link["title"]) %></summary>
-              <form method="post" action="links/<%= h(link["id"]) %>">
+              <form method="post" action="links/<%= h(link["id"]) %>" data-async data-done="Atalho salvo.">
                 <input type="hidden" name="csrf" value="<%= csrf_token %>">
                 <label>Nome <input name="title" maxlength="200" value="<%= h(link["title"]) %>"></label>
                 <label>Endereço <input name="url" required value="<%= h(link["url"]) %>"></label>
                 <button>Salvar</button>
               </form>
-              <form method="post" action="links/<%= h(link["id"]) %>/delete" data-confirm="Remover este atalho?">
+              <form method="post" action="links/<%= h(link["id"]) %>/delete" data-async data-done="Atalho removido." data-confirm="Remover este atalho?">
                 <input type="hidden" name="csrf" value="<%= csrf_token %>">
                 <button class="danger">Remover <%= h(link["title"]) %></button>
               </form>
             </details>
           <% end %>
-          <form method="post" action="links">
+          <form method="post" action="links" data-async data-done="Atalho adicionado.">
             <h3>Adicionar atalho</h3>
             <input type="hidden" name="csrf" value="<%= csrf_token %>">
             <label>Nome <input id="new-link" name="title" maxlength="200"></label>
@@ -315,7 +320,7 @@
           </form>
         </div>
 
-        <form class="glass" method="post" action="search-engine">
+        <form class="glass" method="post" action="search-engine" data-async data-done="Ajustes salvos.">
           <h2>Buscador</h2>
           <input type="hidden" name="csrf" value="<%= csrf_token %>">
           <label>Buscador
@@ -347,6 +352,7 @@
   </div>
 
   <p id="status" role="status"></p>
+  <div id="toasts" aria-live="polite"></div>
   <div class="player row" id="player" hidden>
     <div class="grow"><small>Narração</small><h3 id="playing"></h3></div>
     <button type="button" id="pause">Pausar</button>
