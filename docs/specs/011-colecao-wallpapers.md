@@ -1,6 +1,6 @@
 # 011 — Coleção de dez wallpapers
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovada em 27/12/2026 (imagens CC0 1.0).
 
 ## Objetivo
 
