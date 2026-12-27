@@ -5,7 +5,10 @@
 <p align="center"><strong>Seu espaço de trabalho com IA.</strong><br>
 Página inicial hospedada por você: atalhos, textos lidos em voz alta e a cota do Claude.</p>
 
-<p align="center"><img src="docs/assets/inicio.jpg" alt="Início do Arauto no computador, com busca, cota do Claude, narrador e atalhos (dados de demonstração)"></p>
+<p align="center">
+  <img src="docs/assets/inicio.jpg" width="72%" alt="Início do Arauto no computador, com busca, cota do Claude, narrador e atalhos (dados de demonstração)">
+  <img src="docs/assets/celular.jpg" width="23%" alt="Início do Arauto no celular (dados de demonstração)">
+</p>
 
 Projeto comunitário, em fase inicial e sem garantia de suporte.
 

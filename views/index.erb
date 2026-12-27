@@ -71,7 +71,7 @@
         <div class="grid">
           <article class="glass" id="quota">
             <div class="row">
-              <h2>Claude</h2>
+              <h2><%= usage.enabled? ? "Cota do Claude" : "Claude" %></h2>
               <% if connected %>
                 <%= erb :_status, locals: { state: "connected", provider: "claude", label: "Conectado", href: nil } %>
               <% else %>
@@ -79,7 +79,6 @@
               <% end %>
             </div>
             <% if usage.enabled? %>
-              <h3 class="eyebrow">Cota do Claude</h3>
               <% usage.windows.each do |window| %>
                 <div class="meter">
                   <div class="row"><span><%= h(window.label) %></span> <strong><%= h(window.percent) %>%</strong></div>
