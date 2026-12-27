@@ -3,6 +3,7 @@ require "rack/utils"
 require "securerandom"
 require "sinatra/base"
 require_relative "lib/attempts"
+require_relative "lib/connector"
 require_relative "lib/favicon"
 require_relative "lib/session_secret"
 require_relative "lib/store"
@@ -10,6 +11,8 @@ require_relative "lib/store"
 module Arauto
   class App < Sinatra::Base
     set :root, __dir__
+    # As chamadas do Claude vêm de fora e não usam cookie.
+    set :protection, allow_if: ->(env) { Connector::MACHINE.match?(env["PATH_INFO"]) }
     set :store, nil
     set :password, ENV["ARAUTO_PASSWORD"]
     set :database, ENV.fetch("ARAUTO_DB", File.join(__dir__, "data", "arauto.db"))
@@ -49,9 +52,17 @@ module Arauto
     end
 
     before do
+      next if Connector::MACHINE.match?(request.path_info)
+
       check_csrf if request.post?
-      redirect to("/login") unless request.path_info == "/login" || authenticated?
+      next if request.path_info == "/login" || authenticated?
+
+      # Depois do login, volta para a confirmação que o Claude pediu.
+      session[:return_to] = request.fullpath if request.get? && request.path_info == "/oauth/authorize"
+      redirect to("/login")
     end
+
+    register Connector
 
     get "/login" do
       redirect to("/") if authenticated?
@@ -62,9 +73,10 @@ module Arauto
       if settings.attempts.blocked?
         login_error(429, "Muitas tentativas. Espere um minuto.")
       elsif Rack::Utils.secure_compare(settings.password.to_s, params[:password].to_s)
+        back = session[:return_to]
         session.clear
         session[:auth] = password_mark
-        redirect to("/")
+        redirect to(back || "/")
       else
         settings.attempts.fail!
         login_error(401, "Senha incorreta.")

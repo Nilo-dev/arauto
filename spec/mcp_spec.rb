@@ -186,8 +186,9 @@ RSpec.describe "Conector do Claude" do
     end
 
     it "recusa chamada de outra página" do
+      valid = access
       header "Origin", "https://mal.example"
-      rpc "tools/list", token: access
+      rpc "tools/list", token: valid
       expect(last_response.status).to eq(403)
     end
 
