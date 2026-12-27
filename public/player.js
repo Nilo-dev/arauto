@@ -6,6 +6,7 @@
   const pause = byId("pause");
   const stop = byId("stop");
   const status = byId("status");
+  const noVoices = byId("no-voices");
   let run = 0;
 
   // localStorage pode estar indisponível; a preferência é só uma comodidade.
@@ -56,6 +57,7 @@
 
   const loadVoices = () => {
     const voices = synth.getVoices();
+    if (voices.length) noVoices.hidden = true;
     const saved = recall("voice");
     const preferred = voices.find((v) => v.voiceURI === saved) ||
       voices.find((v) => v.lang.replace("_", "-") === "pt-BR") ||
@@ -116,6 +118,8 @@
   if (recall("rate")) rate.value = recall("rate");
 
   loadVoices();
+  // As vozes podem demorar a carregar; só avisa se continuar sem nenhuma.
+  setTimeout(() => { noVoices.hidden = synth.getVoices().length > 0; }, 2000);
   synth.addEventListener?.("voiceschanged", loadVoices);
   window.addEventListener("pagehide", halt);
 })();
