@@ -47,6 +47,20 @@ docker compose up -d --build
 
 Para acessar pela internet, coloque um proxy ou túnel com HTTPS na frente. Em HTTP a senha trafega sem criptografia: use só em uma rede em que você confia e nunca exponha a porta direto na internet.
 
+## Vozes
+
+A leitura usa as vozes do aparelho e do navegador em que a página está aberta. O servidor não gera áudio, por isso o Arauto é leve e a lista muda de um aparelho para outro.
+
+Se a lista estiver vazia ou sem português, instale uma voz e reabra o navegador. Os nomes dos menus variam entre versões.
+
+- **Linux:** `sudo apt install speech-dispatcher espeak-ng` (Debian e Ubuntu). A voz do eSpeak soa robótica. Em navegadores instalados por Snap ou Flatpak, as vozes podem não aparecer.
+- **Windows:** Configurações → Hora e idioma → Fala → Adicionar vozes.
+- **Android:** procure "conversão de texto em voz" nas configurações e baixe o português.
+- **iPhone e iPad:** Ajustes → Acessibilidade → Conteúdo Falado → Vozes.
+- **macOS:** Ajustes do Sistema → Acessibilidade → Conteúdo Falado.
+
+Se mesmo assim não houver vozes, teste outro navegador.
+
 ## Atualização
 
 Manual:
