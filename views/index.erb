@@ -270,6 +270,7 @@
               </label>
             <% end %>
           </fieldset>
+          <p class="error" id="wall-error" role="alert" hidden>Não consegui carregar este fundo. O anterior foi mantido. <button type="button" id="wall-retry">Tentar de novo</button></p>
           <% { "dim" => ["Escurecimento", "%"], "blur" => ["Desfoque", "px"], "opacity" => ["Opacidade do vidro", "%"] }.each do |name, (label, unit)| %>
             <% default, min, max = Arauto::App::SLIDERS[name] %>
             <label><%= label %> <output><%= slider(name) %><%= unit %></output>

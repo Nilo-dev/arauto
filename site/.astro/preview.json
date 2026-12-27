@@ -1,0 +1,14 @@
+{
+	"pid": 11193,
+	"port": 4399,
+	"url": "http://localhost:4399",
+	"urls": {
+		"local": [
+			"http://localhost:4399/arauto"
+		],
+		"network": [],
+		"networkInterfaceNames": []
+	},
+	"background": true,
+	"startedAt": "2026-12-27T15:49:25.041Z"
+}

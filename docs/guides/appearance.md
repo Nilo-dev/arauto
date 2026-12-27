@@ -8,7 +8,9 @@
 
 ## Resultado esperado
 
-A mudança aparece na hora e vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome.
+A paisagem nova entra com uma transição suave assim que termina de baixar; até lá o fundo anterior continua na tela. Se o download falhar, nada muda e aparece **Tentar de novo**.
+
+A escolha vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome.
 
 ## Contraste
 

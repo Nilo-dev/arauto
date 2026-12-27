@@ -145,22 +145,106 @@
   const wallStyle = byId("wall-style");
   const fields = appearance.elements;
   let pending = null;
+  let pendingWall = null;
+  let failed = null;
+
+  // O fundo só muda depois de a imagem estar pronta; até lá vale o anterior.
+  const layer = document.querySelector(".wallpaper");
+  const portrait = matchMedia("(max-width: 720px) and (orientation: portrait)");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const loading = new Map();
+  let shown = document.body.dataset.wallpaper;
+  let turn = 0;
+
+  const chosenRadio = () => appearance.querySelector("[name=wallpaper]:checked");
+  const radio = (id) => appearance.querySelector(`[name=wallpaper][value="${id}"]`);
+  const source = ({ desktop, mobile }) => (portrait.matches ? mobile : desktop);
+
+  // Baixa e decodifica; pedidos repetidos enquanto baixa usam o mesmo.
+  const prepare = (url) => {
+    if (!loading.has(url)) {
+      const image = new Image();
+      const ready = new Promise((resolve, reject) => {
+        image.onload = () => (image.decode ? image.decode().then(resolve, resolve) : resolve());
+        image.onerror = reject;
+        image.src = url;
+      }).finally(() => loading.delete(url));
+      loading.set(url, ready);
+    }
+    return loading.get(url);
+  };
+
+  const paint = (input) => {
+    const { desktop, mobile, desktopPosition, mobilePosition } = input.dataset;
+    document.body.dataset.wallpaper = shown = input.value;
+    document.body.toggleAttribute("data-photo", Boolean(desktop));
+    wallStyle.textContent = desktop
+      ? `.wallpaper { background-image: url("${desktop}"); background-position: ${desktopPosition}; }
+         @media (max-width: 720px) and (orientation: portrait) { .wallpaper { background-image: url("${mobile}"); background-position: ${mobilePosition}; } }`
+      : "";
+  };
+
+  // Segunda camada por cima da atual; quando fica opaca, vira o fundo.
+  const crossfade = async (input) => {
+    layer.replaceChildren();
+    if (!still.matches && layer.animate) {
+      const next = document.createElement("div");
+      next.className = "wallpaper-next";
+      next.style.backgroundImage = `url("${source(input.dataset)}")`;
+      next.style.backgroundPosition = portrait.matches ? input.dataset.mobilePosition : input.dataset.desktopPosition;
+      layer.append(next);
+      document.body.toggleAttribute("data-photo", true);
+      const mine = turn;
+      await next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease" }).finished.catch(() => {});
+      if (mine !== turn) return;
+    }
+    paint(input);
+    layer.replaceChildren();
+  };
+
+  const settle = () => {
+    appearance.querySelectorAll("[data-loading]").forEach((el) => el.removeAttribute("data-loading"));
+    byId("wall-error").hidden = true;
+  };
+
+  const change = async (input) => {
+    if (input.value === (pendingWall || shown)) return;
+    const mine = ++turn;
+    failed = null;
+    settle();
+    layer.replaceChildren();
+    if (!input.dataset.desktop) {
+      pendingWall = null;
+      return paint(input);
+    }
+    pendingWall = input.value;
+    // O indicador espera um pouco para não piscar quando a imagem vem do cache.
+    const spinner = setTimeout(() => input.closest(".choice").setAttribute("data-loading", ""), 150);
+    try {
+      await prepare(source(input.dataset));
+    } catch (_) {
+      clearTimeout(spinner);
+      if (mine !== turn) return;
+      settle();
+      pendingWall = null;
+      failed = input.value;
+      if (radio(shown)) radio(shown).checked = true;
+      byId("wall-error").hidden = false;
+      return;
+    }
+    clearTimeout(spinner);
+    if (mine !== turn) return;
+    settle();
+    await crossfade(input);
+    if (mine !== turn) return;
+    pendingWall = null;
+    store();
+  };
 
   const preview = () => {
-    const chosen = appearance.querySelector("[name=wallpaper]:checked");
+    const chosen = chosenRadio();
     const body = document.body;
-    if (chosen) {
-      const { desktop, mobile, desktopPosition, mobilePosition } = chosen.dataset;
-      if (body.dataset.wallpaper !== chosen.value && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        body.querySelector(".wallpaper").animate?.([{ opacity: 0.35 }, { opacity: 1 }], 250);
-      }
-      body.dataset.wallpaper = chosen.value;
-      body.toggleAttribute("data-photo", Boolean(desktop));
-      wallStyle.textContent = desktop
-        ? `.wallpaper { background-image: url("${desktop}"); background-position: ${desktopPosition}; }
-           @media (max-width: 720px) and (orientation: portrait) { .wallpaper { background-image: url("${mobile}"); background-position: ${mobilePosition}; } }`
-        : "";
-    }
+    if (chosen) change(chosen);
     body.style.setProperty("--dim", fields.dim.value / 100);
     body.style.setProperty("--blur", `${fields.blur.value}px`);
     body.style.setProperty("--opacity", fields.opacity.value / 100);
@@ -174,7 +258,10 @@
   const store = () => {
     clearTimeout(pending);
     pending = null;
-    fetch(appearance.action, { method: "POST", body: new URLSearchParams(new FormData(appearance)), keepalive: true })
+    // Só se grava o fundo que já está na tela.
+    const data = new URLSearchParams(new FormData(appearance));
+    data.set("wallpaper", shown);
+    fetch(appearance.action, { method: "POST", body: data, keepalive: true })
       .then((response) => { if (!response.ok) throw new Error(); })
       .catch(() => { byId("status").textContent = "Não consegui salvar o plano de fundo. Recarregue a página."; });
   };
@@ -197,6 +284,25 @@
     store();
   });
   window.addEventListener("pagehide", () => { if (pending) store(); });
+
+  byId("wall-retry").addEventListener("click", () => {
+    const input = radio(failed);
+    failed = null;
+    if (!input) return;
+    input.checked = true;
+    change(input);
+  });
+
+  // Ponteiro ou foco parado na miniatura: já vai baixando.
+  let hover = null;
+  const anticipate = (event) => {
+    clearTimeout(hover);
+    const input = event.target.closest?.(".choice")?.querySelector("input[data-desktop]");
+    if (!input || input.value === shown || navigator.connection?.saveData) return;
+    hover = setTimeout(() => prepare(source(input.dataset)).catch(() => {}), 150);
+  };
+  appearance.addEventListener("pointerover", anticipate);
+  appearance.addEventListener("focusin", anticipate);
 
   enhance();
 })();
