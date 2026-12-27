@@ -1,4 +1,5 @@
 # Critérios de docs/specs/006-guia-conector.md
+require "cgi"
 require "rack/test"
 require_relative "../app"
 
@@ -21,7 +22,7 @@ RSpec.describe "Guia do conector" do
     token = last_response.body[/name="csrf" value="([^"]+)"/, 1]
     post "/login", { password: "segredo", csrf: token }, env
     get "/", {}, env
-    last_response.body.dup.force_encoding("UTF-8")
+    CGI.unescapeHTML(last_response.body.dup.force_encoding("UTF-8"))
   end
 
   it "mostra o endereço do conector e os passos" do
@@ -39,13 +40,13 @@ RSpec.describe "Guia do conector" do
     owner = OpenSSL::HMAC.hexdigest("SHA256", app.session_secret, "segredo")
     store.add_grant("refresh", "x", owner, 60, "claude", nil, nil)
     get "/", {}, https
-    expect(last_response.body).not_to include("arauto.exemplo.com/mcp")
+    expect(CGI.unescapeHTML(last_response.body)).not_to include("arauto.exemplo.com/mcp")
   end
 
   it "não aparece sem senha" do
     app.set :password, nil
     get "/", {}, https
-    expect(last_response.body).not_to include("arauto.exemplo.com/mcp")
+    expect(CGI.unescapeHTML(last_response.body)).not_to include("arauto.exemplo.com/mcp")
   end
 
   it "tem no README o passo a passo e os problemas conhecidos" do

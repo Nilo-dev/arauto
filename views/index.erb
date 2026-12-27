@@ -96,6 +96,26 @@
         </article>
       <% end %>
     </section>
+    <% if password? && !store.connected?(password_mark) %>
+      <section>
+        <h2>Conectar o Claude</h2>
+        <details>
+          <summary>Como conectar</summary>
+          <p>Endereço do conector:</p>
+          <p><code><%= h("#{request.base_url}/mcp") %></code></p>
+          <% unless request.ssl? %>
+            <p class="error">O claude.ai só conecta por HTTPS. <a href="https://github.com/Nilo-dev/arauto#acesso-pela-internet-https">Veja como configurar</a>.</p>
+          <% end %>
+          <ol>
+            <li>No claude.ai, abra Personalizar → Conectores e adicione um conector personalizado.</li>
+            <li>Cole o endereço acima, sem barra no final.</li>
+            <li>Em "OAuth client", escolha Registro automático (DCR).</li>
+            <li>Conecte, digite a senha do Arauto se ela for pedida e clique em Autorizar.</li>
+          </ol>
+          <p><a href="https://github.com/Nilo-dev/arauto#conectar-o-claude">Guia completo e solução de problemas</a></p>
+        </details>
+      </section>
+    <% end %>
     <% if password? && store.connected?(password_mark) %>
       <section>
         <h2>Claude conectado</h2>
