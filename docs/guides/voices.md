@@ -19,12 +19,6 @@ Se a lista estiver vazia ou sem português, instale uma voz e reabra o navegador
 
 Se mesmo assim não houver vozes, teste outro navegador.
 
-## Limitações
-
-- A qualidade varia entre aparelhos.
-- No celular, a leitura pode parar com a tela apagada.
-- Algumas vozes enviam o texto a um serviço do fabricante. Veja [privacidade](../reference/privacy.md).
-
 ## Controles durante a leitura
 
 A barra no pé da tela aparece enquanto há leitura:
@@ -35,3 +29,9 @@ A barra no pé da tela aparece enquanto há leitura:
 - **Ver texto:** abre a narração no Histórico.
 
 No celular, toque na seta ou no título para ver todos os controles. A voz do navegador não informa a duração, por isso não há tempo restante. Com a tela apagada, a leitura pode parar, dependendo do aparelho.
+
+## Limitações
+
+- A qualidade varia entre aparelhos.
+- No celular, a leitura pode parar com a tela apagada.
+- Algumas vozes enviam o texto a um serviço do fabricante. Veja [privacidade](../reference/privacy.md).

@@ -10,6 +10,7 @@
 - [Usar como página inicial do navegador](guides/browser-homepage.md)
 - [Ouvir textos e escolher a voz](guides/voices.md)
 - [Mudar o plano de fundo](guides/appearance.md)
+- [Reduzir movimento e aumentar contraste](guides/accessibility.md)
 
 ## Claude
 

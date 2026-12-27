@@ -9,6 +9,14 @@ git pull
 docker compose up -d --build
 ```
 
+## Saber a versão
+
+Em **Ajustes → Sobre** aparece o commit em execução quando a atualização é automática. Numa atualização manual aparece "desenvolvimento"; para mostrar o commit, use:
+
+```sh
+ARAUTO_VERSION=$(git rev-parse --short HEAD) docker compose up -d --build
+```
+
 ## Automática (opcional)
 
 Linux com systemd. O servidor passa a conferir a `main` a cada 2 minutos.

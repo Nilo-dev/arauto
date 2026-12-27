@@ -5,13 +5,13 @@
 1. Abra **Ajustes → Aparência**.
 2. Escolha uma paisagem (Ember Dunes, Forest, Alpine Lake, Coastline, Glacier, Ice Lake, Aurora, Silver Flow, Meadow, Tropical, Neon City, Sakura, Obsidian ou Aquamarine), o fundo Resonance ou o Sólido.
 3. Ajuste **Escurecimento**, **Desfoque** e **Opacidade do vidro**.
-4. Em **Aparência e saudação**, escolha o tema (Escuro, Claro ou Sistema) e clique em **Salvar**.
+4. No cartão **Tema**, na mesma tela, escolha Escuro, Claro ou Sistema e clique em **Salvar**.
 
 ## Resultado esperado
 
 A paisagem nova entra com uma transição suave assim que termina de baixar; até lá o fundo anterior continua na tela. Se o download falhar, nada muda e aparece **Tentar de novo**.
 
-A escolha vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome.
+A escolha vale em todos os navegadores que abrem o seu Arauto. **Restaurar padrões** volta ao Ember Dunes sem mexer no tema e no nome (o nome fica em **Ajustes → Geral**).
 
 ## Contraste
 
