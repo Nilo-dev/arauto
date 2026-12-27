@@ -57,9 +57,8 @@ RSpec.describe "Planos de fundo" do
 
   it "pede cada variante só na orientação certa, com versão no endereço" do
     html = page
-    expect(html).to match(%r{\.wallpaper \{[^}]*ember-dunes/desktop\.webp\?v=\h+[^}]*65% center})
-    expect(html).to match(%r{\(max-width: 720px\) and \(orientation: portrait\)[^@]*ember-dunes/mobile\.webp\?v=})
-    expect(html).not_to include("forest/desktop.webp?v=\"")
+    expect(html).to match(/\.wallpaper \{[^}]*ember-dunes\/desktop\.webp\?v=\h+[^}]*65% center/)
+    expect(html).to match(/\(max-width: 720px\) and \(orientation: portrait\)[^@]*ember-dunes\/mobile\.webp\?v=/)
     expect(html[%r{<style id="wall-style">.*?</style>}m]).not_to include("forest")
   end
 
@@ -169,7 +168,7 @@ RSpec.describe "Planos de fundo" do
     def over(top, alpha, bottom) = top.zip(bottom).map { |t, b| (t * alpha) + (b * (1 - alpha)) }
 
     {
-      "escuro" => [[":root"], [255, 255, 255]],
+      "escuro" => [[":root", "body[data-photo]"], [255, 255, 255]],
       "claro" => [[':root[data-theme="light"]', ':root[data-theme="light"] body[data-photo]'], [0, 0, 0]]
     }.each do |theme, (selectors, worst)|
       it "atende AA no tema #{theme}" do

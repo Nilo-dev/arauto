@@ -1,3 +1,4 @@
+require "digest"
 require "openssl"
 require "rack/utils"
 require "securerandom"
@@ -9,12 +10,15 @@ require_relative "lib/search"
 require_relative "lib/session_secret"
 require_relative "lib/store"
 require_relative "lib/usage"
+require_relative "lib/wallpapers"
 
 module Arauto
   class App < Sinatra::Base
     THEMES = %w[dark light system].freeze
     MAX_NAME = 40
     STALE_AFTER = 30 * 60
+    # nome => [padrão, mínimo, máximo]
+    SLIDERS = { "dim" => [25, 0, 80], "blur" => [20, 0, 40], "opacity" => [70, 10, 95] }.freeze
 
     set :root, __dir__
     # As chamadas do Claude vêm de fora e não usam cookie.
@@ -26,6 +30,7 @@ module Arauto
     set :favicon, Favicon.new
     set :shared, ENV.fetch("ARAUTO_SHARED", File.join(__dir__, "shared"))
     set :usage_wait, 15
+    set :wallpapers, Wallpapers.new(File.join(__dir__, "public", "wallpapers"))
     set :sessions, expire_after: 30 * 24 * 3600, same_site: :lax, httponly: true
     set :session_secret, (proc do
       @session_secret ||= SessionSecret.load(File.join(File.dirname(database), "session_secret"), ENV["ARAUTO_SECRET"])
@@ -53,6 +58,28 @@ module Arauto
         return store.setting("search_url") if search_engine == "custom"
 
         Search::ENGINES.fetch(search_engine, Search::ENGINES[Search::DEFAULT]).last
+      end
+
+      def wallpapers
+        settings.wallpapers
+      end
+
+      def wallpaper
+        chosen = store.setting("wallpaper")
+        wallpapers.known?(chosen) ? chosen : wallpapers.default
+      end
+
+      def slider(name)
+        (store.setting(name) || SLIDERS.fetch(name).first).to_i
+      end
+
+      def glass?
+        store.setting("glass") != "0"
+      end
+
+      # Endereço com o resumo do conteúdo: depois de um deploy, o cache antigo não vale.
+      def asset(file)
+        "#{file}?v=#{Digest::SHA256.file(File.join(settings.public_folder, file)).hexdigest[0, 10]}"
       end
 
       def theme
@@ -168,6 +195,22 @@ module Arauto
       redirect to("/#ajustes")
     end
 
+    post "/appearance" do
+      if params[:reset]
+        store.save_setting("wallpaper", wallpapers.default)
+        SLIDERS.each { |name, (default, _, _)| store.save_setting(name, default.to_s) }
+        store.save_setting("glass", "1")
+      else
+        store.save_setting("wallpaper", params[:wallpaper].to_s) if wallpapers.known?(params[:wallpaper].to_s)
+        SLIDERS.each do |name, (_, min, max)|
+          value = Integer(params[name].to_s, 10, exception: false)
+          store.save_setting(name, value.clamp(min, max).to_s) if value
+        end
+        store.save_setting("glass", params[:glass] == "1" ? "1" : "0") if params.key?(:glass)
+      end
+      redirect to("/#ajustes")
+    end
+
     post "/links" do
       with_validation("/#ajustes") { store.add_link(params[:title], params[:url]) }
     end
@@ -210,6 +253,14 @@ module Arauto
     end
 
     private
+
+    # Arquivo pedido com versão no endereço pode ficar guardado por muito tempo.
+    def static!(*)
+      versioned = request.path_info.match?(/\.(css|js|webp|woff2)\z/) && request.GET["v"] &&
+                  File.file?(File.join(settings.public_folder, request.path_info))
+      cache_control :public, :immutable, max_age: 31_536_000 if versioned
+      super
+    end
 
     def with_validation(back)
       yield

@@ -139,5 +139,60 @@
     load(location.pathname).then(apply).catch(() => {});
   });
 
+  // Plano de fundo: aplica na hora e salva em seguida, sem recarregar.
+  const appearance = byId("appearance");
+  const wallStyle = byId("wall-style");
+  const fields = appearance.elements;
+  let pending = null;
+
+  const preview = () => {
+    const chosen = appearance.querySelector("[name=wallpaper]:checked");
+    const body = document.body;
+    if (chosen) {
+      const { desktop, mobile, desktopPosition, mobilePosition } = chosen.dataset;
+      body.dataset.wallpaper = chosen.value;
+      body.toggleAttribute("data-photo", Boolean(desktop));
+      wallStyle.textContent = desktop
+        ? `.wallpaper { background-image: url("${desktop}"); background-position: ${desktopPosition}; }
+           @media (max-width: 720px) and (orientation: portrait) { .wallpaper { background-image: url("${mobile}"); background-position: ${mobilePosition}; } }`
+        : "";
+    }
+    body.style.setProperty("--dim", fields.dim.value / 100);
+    body.style.setProperty("--blur", `${fields.blur.value}px`);
+    body.style.setProperty("--opacity", fields.opacity.value / 100);
+    body.dataset.glass = appearance.querySelector("[type=checkbox]").checked ? "on" : "off";
+    appearance.querySelectorAll("[type=range]").forEach((range) => {
+      range.closest("label").querySelector("output").textContent = `${range.value}${range.dataset.unit}`;
+    });
+    byId("low-opacity").hidden = Number(fields.opacity.value) >= 65;
+  };
+
+  const store = () => {
+    clearTimeout(pending);
+    pending = null;
+    fetch(appearance.action, { method: "POST", body: new URLSearchParams(new FormData(appearance)), keepalive: true })
+      .then((response) => { if (!response.ok) throw new Error(); })
+      .catch(() => { byId("status").textContent = "Não consegui salvar o plano de fundo. Recarregue a página."; });
+  };
+
+  byId("save-appearance").hidden = true;
+  appearance.addEventListener("input", () => {
+    preview();
+    clearTimeout(pending);
+    pending = setTimeout(store, 400);
+  });
+  appearance.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (event.submitter?.name === "reset") {
+      appearance.querySelectorAll("[type=range]").forEach((range) => { range.value = range.dataset.default; });
+      appearance.querySelector("[type=checkbox]").checked = true;
+      const standard = appearance.querySelector(`[name=wallpaper][value="${appearance.dataset.default}"]`);
+      if (standard) standard.checked = true;
+      preview();
+    }
+    store();
+  });
+  window.addEventListener("pagehide", () => { if (pending) store(); });
+
   enhance();
 })();

@@ -20,6 +20,9 @@
   --border: rgba(255, 255, 255, .13);
   --surface: rgba(255, 255, 255, .065);
   --bar: rgba(25, 26, 42, .93);
+  --glass: #10121e;
+  --glass-rgb: 16, 18, 30;
+  --plate: rgba(16, 18, 30, .55);
   --glow-a: #49304c;
   --glow-b: #302654;
 }
@@ -39,6 +42,8 @@
   --border: rgba(41, 35, 62, .15);
   --surface: rgba(255, 255, 255, .5);
   --bar: rgba(245, 242, 251, .93);
+  --glass: #f7f6fb;
+  --glass-rgb: 247, 246, 251;
   --glow-a: #f8d8c7;
   --glow-b: #ded7f8;
 }
@@ -59,6 +64,8 @@
     --border: rgba(41, 35, 62, .15);
     --surface: rgba(255, 255, 255, .5);
     --bar: rgba(245, 242, 251, .93);
+    --glass: #f7f6fb;
+    --glass-rgb: 247, 246, 251;
     --glow-a: #f8d8c7;
     --glow-b: #ded7f8;
   }
@@ -234,3 +241,90 @@ progress::-moz-progress-bar { background: var(--orange); border-radius: 9px; }
 .tile img { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .85)); }
 .narrate { background: radial-gradient(ellipse at 100% 0%, rgba(150, 130, 255, .2), transparent 75%), var(--surface); }
 form h3 { margin: 1rem 0 .75rem; }
+
+/* Planos de fundo e vidro (spec 010). As variáveis --dim, --blur e --opacity vêm do body. */
+body { background: var(--bg); --alpha: var(--opacity, .7); }
+body[data-wallpaper="resonance"] {
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--glow-a) 0, transparent 40%),
+    radial-gradient(ellipse at 10% 100%, var(--glow-b) 0, transparent 45%),
+    var(--bg) fixed;
+}
+.wallpaper { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; }
+body:not([data-photo]) .wallpaper { display: none; }
+.wallpaper::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--dim, .25)); }
+
+/* Sobre paisagem, o destaque fica mais claro para se ler no vidro. */
+body[data-photo] {
+  --accent: #c4baff;
+}
+
+/* No tema claro, sobre paisagem, as cores escurecem para manter o contraste. */
+:root[data-theme="light"] body[data-photo] {
+  --muted: #35334a;
+  --accent: #33247d;
+  --green: #0a4229;
+  --danger: #74120d;
+  --orange: #8a3d0c;
+  --control: #4f4c63;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] body[data-photo] {
+    --muted: #35334a;
+    --accent: #33247d;
+    --green: #0a4229;
+    --danger: #74120d;
+    --orange: #8a3d0c;
+    --control: #4f4c63;
+  }
+}
+
+.glass, aside, .player, #status, .tile, .search input, #history-search, .icon-button, .block > .row .button {
+  background: rgba(var(--glass-rgb), var(--alpha));
+  -webkit-backdrop-filter: blur(var(--blur, 20px)) saturate(150%);
+  backdrop-filter: blur(var(--blur, 20px)) saturate(150%);
+}
+.glass, .tile, aside, .player {
+  border-color: rgba(255, 255, 255, .15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 32px rgba(0, 0, 0, .15);
+}
+.narrate { background: radial-gradient(ellipse at 100% 0%, rgba(150, 130, 255, .2), transparent 75%), rgba(var(--glass-rgb), var(--alpha)); }
+
+/* Texto solto sobre a imagem: claro, com um sombreado só atrás dele. */
+.hero, header small, .brand.mobile, .block > .row h2, .app .name, #no-match { width: fit-content; max-width: 100%; }
+body[data-photo] :is(.hero, header small, .brand.mobile, .block > .row h2, .app .name, #no-match, .login .brand) {
+  color: #f5f3ff;
+  background: var(--plate);
+  box-shadow: 0 0 12px 8px var(--plate);
+  border-radius: 12px;
+}
+body[data-photo] .hero :is(h1, p) { color: #f5f3ff; }
+body[data-photo] .hero p { margin-bottom: 0; }
+.login .brand { width: fit-content; margin-inline: auto; }
+
+.choices { border: 0; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .75rem; }
+.choices legend { color: var(--muted); font-size: .8125rem; margin-bottom: .5rem; }
+.choice { position: relative; margin: 0; padding: .375rem; border: 2px solid transparent; border-radius: 14px; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.choice img, .swatch { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; }
+.swatch.solid { background: var(--bg); border: 1px solid var(--control); }
+.swatch.resonance { background: radial-gradient(ellipse at 90% 0%, var(--glow-a), transparent 70%), radial-gradient(ellipse at 10% 100%, var(--glow-b), transparent 70%), var(--bg); border: 1px solid var(--control); }
+.choice:has(:checked) { border-color: var(--accent); }
+.choice input:checked ~ span::before { content: "✓ "; }
+.choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--primary); }
+.check { display: flex; align-items: center; gap: .625rem; min-height: 44px; margin-top: .5rem; }
+.check input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--primary); }
+
+body[data-glass="off"] { --alpha: 1; }
+body[data-glass="off"] :is(.glass, aside, .player, #status, .tile, .search input, #history-search, .icon-button, .button) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  body, body[data-glass] { --alpha: 1; }
+  body * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body, body[data-glass] { --alpha: .96; }
+}

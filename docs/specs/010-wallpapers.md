@@ -1,6 +1,6 @@
 # 010 — Planos de fundo e vidro
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovado em 27/12/2026, imagens em CC0.
 
 ## Objetivo
 
