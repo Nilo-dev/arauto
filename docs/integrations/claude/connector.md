@@ -21,7 +21,7 @@ A página do Arauto mostra o seu endereço em **Ajustes → Integrações → Co
 
 ## Testar
 
-1. Abra uma conversa nova.
+1. Abra uma conversa.
 2. Confira em **+ → Conectores** se o Arauto está ligado e peça: "envie um texto de teste pro Arauto".
 3. Recarregue a página do Arauto. O texto estará no histórico.
 
