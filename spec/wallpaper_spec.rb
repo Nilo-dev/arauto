@@ -11,7 +11,7 @@ RSpec.describe "Planos de fundo" do
   def app = Arauto::App
 
   ROOT = File.expand_path("..", __dir__)
-  PHOTOS = %w[ember-dunes forest alpine-lake coastline].freeze
+  PHOTOS = %w[ember-dunes forest alpine-lake coastline glacier ice-lake aurora silver-flow meadow tropical].freeze
 
   let(:store) { Arauto::Store.new(":memory:") }
 
@@ -48,11 +48,11 @@ RSpec.describe "Planos de fundo" do
                                 "--dim:0.25", "--blur:20px", "--opacity:0.7")
   end
 
-  it "oferece seis fundos com nome e miniatura preguiçosa" do
+  it "oferece doze fundos com nome e miniatura preguiçosa" do
     (PHOTOS + %w[resonance solid]).each do |id|
       expect(page).to match(/<input type="radio" name="wallpaper" value="#{id}"/)
     end
-    expect(page.scan(%r{<img[^>]*thumbnail\.webp\?v=\h+"[^>]*loading="lazy"}).size).to eq(4)
+    expect(page.scan(%r{<img[^>]*thumbnail\.webp\?v=\h+"[^>]*loading="lazy"}).size).to eq(PHOTOS.size)
   end
 
   it "pede cada variante só na orientação certa, com versão no endereço" do
@@ -66,6 +66,11 @@ RSpec.describe "Planos de fundo" do
     save(wallpaper: "forest", dim: "40", blur: "8", opacity: "55", glass: "0")
     expect(last_response.location).to end_with("/#ajustes")
     expect(body_tag).to include('data-wallpaper="forest"', 'data-glass="off"', "--dim:0.4", "--blur:8px", "--opacity:0.55")
+  end
+
+  it "mantém a escolha e os ajustes gravados antes da coleção crescer" do
+    { "wallpaper" => "coastline", "dim" => "40", "opacity" => "55" }.each { |key, value| store.save_setting(key, value) }
+    expect(body_tag).to include('data-wallpaper="coastline"', "--dim:0.4", "--opacity:0.55")
   end
 
   it "limita valores fora da faixa e recusa fundo desconhecido" do
