@@ -31,8 +31,27 @@ module Arauto
       insert("INSERT INTO links (title, url) VALUES (?, ?)", [title[0, MAX_TITLE], url])
     end
 
+    def link(id)
+      query("SELECT id, title, url FROM links WHERE id = ?", [id.to_i]).first
+    end
+
     def delete_link(id)
+      query("DELETE FROM icons WHERE link_id = ?", [id.to_i])
       query("DELETE FROM links WHERE id = ?", [id.to_i])
+    end
+
+    # Uma busca sem resultado vale por um dia.
+    def icon(link_id)
+      query(<<~SQL, [link_id]).first
+        SELECT type, data FROM icons
+        WHERE link_id = ? AND (type IS NOT NULL OR checked_at > datetime('now', '-1 day'))
+      SQL
+    end
+
+    def save_icon(link_id, type, data)
+      blob = data && SQLite3::Blob.new(data)
+      query("INSERT OR REPLACE INTO icons (link_id, type, data) VALUES (?, ?, ?)", [link_id, type, blob])
+      { "type" => type, "data" => data }
     end
 
     def narrations(limit = 50)
@@ -85,6 +104,12 @@ module Arauto
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT NOT NULL,
           url TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS icons (
+          link_id INTEGER PRIMARY KEY,
+          type TEXT,
+          data BLOB,
+          checked_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
         CREATE TABLE IF NOT EXISTS narrations (
           id INTEGER PRIMARY KEY AUTOINCREMENT,

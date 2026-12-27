@@ -27,6 +27,13 @@
     el.textContent = new Date(el.dateTime).toLocaleString();
   });
 
+  // Sem ícone, o atalho fica só com o nome.
+  document.querySelectorAll("img.icon").forEach((img) => {
+    const remove = () => img.remove();
+    if (img.complete && !img.naturalWidth) remove();
+    else img.addEventListener("error", remove);
+  });
+
   if (!synth) {
     status.textContent = "Este navegador não tem leitura em voz alta.";
     document.querySelectorAll(".play").forEach((button) => { button.disabled = true; });

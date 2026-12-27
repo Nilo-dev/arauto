@@ -59,6 +59,7 @@ button:disabled { opacity: .5; cursor: default; }
   gap: .5rem;
 }
 .links li { display: flex; border: 1px solid var(--line); border-radius: .4rem; }
+.links img { align-self: center; margin-left: .7rem; object-fit: contain; }
 .links a { flex: 1; padding: .6rem .7rem; color: var(--accent); overflow-wrap: anywhere; }
 .links button { border: 0; background: transparent; height: 100%; }
 .controls, .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
