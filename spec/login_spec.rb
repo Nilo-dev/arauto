@@ -118,4 +118,12 @@ RSpec.describe "Login" do
     expect(last_response).to be_ok
     expect(last_response.body).not_to include("Sair")
   end
+
+  it "aceita o login atrás de um proxy HTTPS" do
+    proxy = { "HTTP_HOST" => "arauto.exemplo.com", "HTTP_X_FORWARDED_PROTO" => "https" }
+    get "/login", {}, proxy
+    token = last_response.body[/name="csrf" value="([^"]+)"/, 1]
+    post "/login", { password: "segredo", csrf: token }, proxy.merge("HTTP_ORIGIN" => "https://arauto.exemplo.com")
+    expect(last_response.location).to eq("https://arauto.exemplo.com/")
+  end
 end
