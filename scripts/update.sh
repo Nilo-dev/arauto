@@ -27,7 +27,7 @@ main() {
   fi
 
   echo "Atualizando para $head"
-  docker compose up -d --build
+  ARAUTO_VERSION="$(git rev-parse --short HEAD)" docker compose up -d --build
   echo "$head" > .deployed
 }
 

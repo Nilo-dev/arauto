@@ -45,7 +45,7 @@ RSpec.describe "Transição de wallpaper", type: :feature, driver: :arauto do
   after { WallpaperGate.reset }
 
   def open_settings
-    visit "/#ajustes"
+    visit "/#ajustes/aparencia"
     expect(page).to have_css("#appearance")
   end
 

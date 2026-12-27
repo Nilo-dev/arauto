@@ -11,8 +11,8 @@ RSpec.describe "Retorno das operações", type: :feature, driver: :arauto do
   def mark = page.execute_script("window.same = true")
   def same_page? = js("window.same === true")
 
-  def settings
-    visit "/#ajustes"
+  def settings(category = "atalhos")
+    visit "/#ajustes/#{category}"
     expect(page).to have_css("#ajustes.current")
     mark
   end
@@ -38,12 +38,15 @@ RSpec.describe "Retorno das operações", type: :feature, driver: :arauto do
   end
 
   it "troca tema, nome e buscador sem recarregar" do
-    settings
+    settings "aparencia"
     find(".segmented label", text: "Claro").click
+    find(".segmented").ancestor("form").click_button("Salvar")
+    expect(page).to have_css('html[data-theme="light"]')
+    find(".categories a[href='#ajustes/geral']").click
     fill_in "name", with: "Ana"
     find("input[name=name]").ancestor("form").click_button("Salvar")
-    expect(page).to have_css('html[data-theme="light"]')
     expect(page).to have_css('#greeting[data-name="Ana"]', visible: :all)
+    find(".categories a[href='#ajustes/atalhos']").click
     find("select[name=engine]").ancestor("form").click_button("Salvar")
     expect(page).to have_css("#toasts .toast", text: "Ajustes salvos.", minimum: 2)
     expect(same_page?).to be(true)

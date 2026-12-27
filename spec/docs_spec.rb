@@ -54,8 +54,8 @@ RSpec.describe "Documentação" do
   end
 
   it "aponta os links de ajuda da aplicação para páginas e âncoras que existem" do
-    links = read.("views/index.erb").scan(%r{https://github\.com/Nilo-dev/arauto([^"]*)}).flatten
-    expect(links.size).to eq(6)
+    links = read.("views/index.erb").scan(%r{https://github\.com/Nilo-dev/arauto(/blob/main/[^"]*)}).flatten
+    expect(links.size).to eq(8)
     links.each do |link|
       path, anchor = link[%r{\A/blob/main/(.+)}, 1].to_s.split("#", 2)
       expect(File.file?(File.join(root, path.to_s))).to be(true), link

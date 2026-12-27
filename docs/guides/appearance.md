@@ -2,7 +2,7 @@
 
 ## Passos
 
-1. Abra **Ajustes → Plano de fundo**.
+1. Abra **Ajustes → Aparência**.
 2. Escolha uma paisagem (Ember Dunes, Forest, Alpine Lake, Coastline, Glacier, Ice Lake, Aurora, Silver Flow, Meadow, Tropical, Neon City, Sakura, Obsidian ou Aquamarine), o fundo Resonance ou o Sólido.
 3. Ajuste **Escurecimento**, **Desfoque** e **Opacidade do vidro**.
 4. Em **Aparência e saudação**, escolha o tema (Escuro, Claro ou Sistema) e clique em **Salvar**.
