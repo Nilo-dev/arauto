@@ -7,3 +7,10 @@ Gemfile.lock
 .update.lock
 shared/*
 !shared/.gitkeep
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/
+site/src/assets/gerado/
+site/public/
+site/sidebar.json
