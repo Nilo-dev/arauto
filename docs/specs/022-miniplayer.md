@@ -1,6 +1,6 @@
 # 022 — Miniplayer de narração
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovada.
 
 ## Auditoria
 

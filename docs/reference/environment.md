@@ -17,3 +17,5 @@ Só fora do Docker Compose:
 | `ARAUTO_SHARED` | `shared/` | Pasta de troca com a leitura da cota. |
 
 > **Segurança:** sem `ARAUTO_PASSWORD`, fora do Docker Compose, a página fica aberta a quem alcançá-la, e o conector do Claude fica desligado.
+
+`ARAUTO_VERSION` é preenchida pela atualização automática com o commit em execução e aparece em **Ajustes → Sobre**. Você não precisa definir.

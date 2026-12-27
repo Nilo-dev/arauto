@@ -6,7 +6,7 @@ O Arauto [instalado](installation.md) e aberto no navegador, já com a senha dig
 
 ## Passos
 
-1. Em **Ajustes → Atalhos**, preencha **Endereço** (por exemplo `exemplo.com`) e, se quiser, **Nome**. Toque em **Adicionar**.
+1. Em **Ajustes → Atalhos e pesquisa**, preencha **Endereço** (por exemplo `exemplo.com`) e, se quiser, **Nome**. Toque em **Adicionar**.
 2. Volte ao **Início**: o atalho está lá.
 3. Abra **Narrar**, cole ou escreva um texto em **Texto**.
 4. Toque em **▶ Ouvir agora** para escutar, ou em **Salvar no histórico** para ouvir depois.

@@ -7,3 +7,5 @@
 .wallpaper { background-image: url("<%= base %><%= photo.files[:desktop] %>"); background-position: <%= photo.position[:desktop] %>; }
 @media (max-width: 720px) and (orientation: portrait) { .wallpaper { background-image: url("<%= base %><%= photo.files[:mobile] %>"); background-position: <%= photo.position[:mobile] %>; } }
 <% end %></style>
+<!-- Antes da pintura, para a tela não piscar com o ajuste errado. -->
+<script>try { ["motion:reduce", "contrast:more"].forEach((p) => { const [k, v] = p.split(":"); if (localStorage.getItem(k) === v) document.documentElement.dataset[k] = v; }); } catch (_) {}</script>

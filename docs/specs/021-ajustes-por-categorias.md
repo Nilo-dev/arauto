@@ -1,6 +1,6 @@
 # 021 — Ajustes por categorias
 
-Status: **aguardando aprovação**. Nada implementado.
+Status: aprovada.
 
 ## Auditoria
 

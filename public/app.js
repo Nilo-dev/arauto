@@ -4,10 +4,35 @@
   const links = [...document.querySelectorAll("a[data-nav]")];
   let focusNext = null;
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const system = matchMedia("(prefers-reduced-motion: reduce)");
+  // Vale o que o sistema pede ou o que foi marcado em Acessibilidade.
+  const calm = () => system.matches || document.documentElement.dataset.motion === "reduce";
+
+  document.querySelectorAll("[data-pref]").forEach((input) => {
+    const { pref, value } = input.dataset;
+    input.checked = document.documentElement.dataset[pref] === value;
+    input.addEventListener("change", () => {
+      if (input.checked) document.documentElement.dataset[pref] = value;
+      else delete document.documentElement.dataset[pref];
+      try { localStorage.setItem(pref, input.checked ? value : ""); } catch (_) {}
+    });
+  });
+
+  // Ajustes tem endereço por categoria: #ajustes/aparencia.
+  const settingsPage = byId("ajustes");
+  const showCategory = (category) => {
+    const current = category || "geral";
+    settingsPage.toggleAttribute("data-open", Boolean(category));
+    settingsPage.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("current", panel.dataset.category === current));
+    settingsPage.querySelectorAll(".categories a").forEach((link) => {
+      if (link.hash === `#ajustes/${current}`) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  };
 
   const show = (moveFocus) => {
-    const id = location.hash.slice(1);
+    const [id, category] = location.hash.slice(1).split("/");
+    showCategory(id === "ajustes" ? category : undefined);
     const current = pages.find((page) => page.id === id) || pages[0];
     pages.forEach((page) => page.classList.toggle("current", page === current));
     links.forEach((link) => {
@@ -16,15 +41,17 @@
     });
     window.scrollTo(0, 0);
     if (!moveFocus) return;
-    const target = (focusNext && byId(focusNext)) || current.querySelector("h1");
+    const heading = (current === settingsPage && category && current.querySelector(".panel.current h2")) || current.querySelector("h1");
+    const target = (focusNext && byId(focusNext)) || heading;
     focusNext = null;
-    target.focus({ preventScroll: target.tagName === "H1" });
+    if (target.matches("h2")) target.tabIndex = -1;
+    target.focus({ preventScroll: /^H[12]$/.test(target.tagName) });
   };
 
   // As áreas são um só documento: a narração segue durante a transição.
   let switching = 0;
   const navigate = () => {
-    if (!document.startViewTransition || still.matches) return show(true);
+    if (!document.startViewTransition || calm()) return show(true);
     const mine = ++switching;
     document.documentElement.classList.add("switching");
     document.startViewTransition(() => show(true)).finished.finally(() => {
@@ -311,7 +338,7 @@
   // Segunda camada por cima da atual; quando fica opaca, vira o fundo.
   const crossfade = async (input) => {
     layer.replaceChildren();
-    if (!still.matches && layer.animate) {
+    if (!calm() && layer.animate) {
       const next = document.createElement("div");
       next.className = "wallpaper-next";
       next.style.backgroundImage = `url("${source(input.dataset)}")`;

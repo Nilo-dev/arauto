@@ -31,6 +31,7 @@ module Arauto
     set :shared, ENV.fetch("ARAUTO_SHARED", File.join(__dir__, "shared"))
     set :usage_wait, 15
     set :wallpapers, Wallpapers.new(File.join(__dir__, "public", "wallpapers"))
+    set :version, ENV["ARAUTO_VERSION"]
     set :sessions, expire_after: 30 * 24 * 3600, same_site: :lax, httponly: true
     set :session_secret, (proc do
       @session_secret ||= SessionSecret.load(File.join(File.dirname(database), "session_secret"), ENV["ARAUTO_SECRET"])
@@ -80,6 +81,10 @@ module Arauto
       # Endereço com o resumo do conteúdo: depois de um deploy, o cache antigo não vale.
       def asset(file)
         "#{file}?v=#{Digest::SHA256.file(File.join(settings.public_folder, file)).hexdigest[0, 10]}"
+      end
+
+      def version
+        settings.version.to_s.empty? ? "desenvolvimento" : settings.version
       end
 
       def theme
@@ -190,7 +195,7 @@ module Arauto
     end
 
     post "/preferences" do
-      store.save_setting("name", params[:name].to_s.strip[0, MAX_NAME])
+      store.save_setting("name", params[:name].to_s.strip[0, MAX_NAME]) if params.key?(:name)
       store.save_setting("theme", params[:theme]) if THEMES.include?(params[:theme])
       redirect to("/#ajustes")
     end

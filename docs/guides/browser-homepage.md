@@ -19,4 +19,4 @@ Página inicial e nova aba são coisas diferentes: na nova aba, os navegadores d
 
 ## Trocar o buscador
 
-Em **Ajustes → Buscador**, escolha Google (padrão), DuckDuckGo, Brave Search ou outro. Para outro, informe um endereço `http` ou `https` com `%s` no lugar do termo.
+Em **Ajustes → Atalhos e pesquisa → Buscador**, escolha Google (padrão), DuckDuckGo, Brave Search ou outro. Para outro, informe um endereço `http` ou `https` com `%s` no lugar do termo.

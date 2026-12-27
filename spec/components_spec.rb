@@ -6,8 +6,8 @@ RSpec.describe "Componentes", type: :feature, driver: :arauto do
 
   def key(*keys) = page.driver.browser.page.keyboard.type(*keys)
 
-  def settings
-    visit "/#ajustes"
+  def settings(category = "aparencia")
+    visit "/#ajustes/#{category}"
     expect(page).to have_css("#ajustes.current")
   end
 
@@ -30,8 +30,8 @@ RSpec.describe "Componentes", type: :feature, driver: :arauto do
 
   it "mantém os selects nativos e abre a lista dentro da tela em 320px" do
     page.current_window.resize_to(320, 640)
-    settings
-    expect(js("[...document.querySelectorAll('select')].map((s) => s.id || s.name)")).to eq(%w[voice rate engine])
+    settings("atalhos")
+    expect(js("[...document.querySelectorAll('select')].map((s) => s.id || s.name)")).to eq(%w[engine voice rate])
     expect(js("getComputedStyle(document.querySelector('select[name=engine]')).appearance")).to eq("base-select")
     find("select[name=engine]").click
     right = js("Math.max(...[...document.querySelectorAll('select[name=engine] option')].map((o) => o.getBoundingClientRect().right))")
@@ -43,7 +43,7 @@ RSpec.describe "Componentes", type: :feature, driver: :arauto do
 
   it "confirma a remoção em um diálogo: Esc cancela e devolve o foco" do
     link = store.add_link("Exemplo", "exemplo.com")
-    settings
+    settings("atalhos")
     find("summary", text: "Exemplo").click
     click_button "Remover Exemplo"
     expect(page).to have_css("dialog[open]", text: "Remover este atalho?")
@@ -60,8 +60,8 @@ RSpec.describe "Componentes", type: :feature, driver: :arauto do
 
   it "mostra a dica no botão de ícone também por foco" do
     visit "/"
-    page.execute_script("document.querySelector('.icon-button').focus({ focusVisible: true })")
-    expect(js("getComputedStyle(document.querySelector('.icon-button'), '::after').content")).to eq('"Ajustes"')
+    page.execute_script("document.querySelector('.search .go').focus({ focusVisible: true })")
+    expect(js("getComputedStyle(document.querySelector('.search .go'), '::after').content")).to eq('"Pesquisar"')
   end
 
   it "explica o vazio dos atalhos" do

@@ -1,6 +1,9 @@
 services:
   arauto:
-    build: .
+    build:
+      context: .
+      args:
+        ARAUTO_VERSION: ${ARAUTO_VERSION:-}
     image: arauto
     container_name: arauto
     restart: unless-stopped
